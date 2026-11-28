@@ -61,58 +61,47 @@ main{flex:1;display:flex;overflow:hidden;position:relative}
 .tb:hover{background:rgba(0,255,200,.15);color:#fff}
 .tb.on{background:linear-gradient(135deg,#0a9e8a,#0cd4b6);color:#fff;border-color:#7fffd4;box-shadow:0 0 14px rgba(0,255,200,.5)}
 .tb svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
-
-/* подсказка у скрепки */
 .tb[data-tip]:hover::after{
-  content:attr(data-tip);
-  position:absolute;left:52px;top:50%;transform:translateY(-50%);
-  background:#123b40;color:#e0fff5;border:1px solid #0cd4b6;
-  padding:5px 10px;border-radius:8px;font-size:.62rem;white-space:nowrap;
-  z-index:100;pointer-events:none;box-shadow:0 4px 12px rgba(0,0,0,.5);
-  font-weight:500;letter-spacing:.2px;
+  content:attr(data-tip);position:absolute;left:52px;top:50%;transform:translateY(-50%);
+  background:#123b40;color:#e0fff5;border:1px solid #0cd4b6;padding:5px 10px;
+  border-radius:8px;font-size:.62rem;white-space:nowrap;z-index:100;pointer-events:none;
+  box-shadow:0 4px 12px rgba(0,0,0,.5);font-weight:500;
 }
-
 .tdiv{width:32px;height:1px;background:rgba(0,255,200,.25);flex-shrink:0;margin:2px 0}
 
 .color-btn{
   width:42px;height:42px;border-radius:12px;border:2px solid rgba(255,255,255,.6);
-  cursor:pointer;flex-shrink:0;position:relative;
-  box-shadow:0 2px 8px rgba(0,0,0,.4);transition:.15s;
+  cursor:pointer;flex-shrink:0;position:relative;box-shadow:0 2px 8px rgba(0,0,0,.4);transition:.15s;
 }
 .color-btn:hover{transform:scale(1.06);border-color:#fff}
 .color-btn::after{
-  content:'';position:absolute;right:-2px;bottom:-2px;
-  width:12px;height:12px;border-radius:50%;background:#fff;
-  border:2px solid #0b2a33;
+  content:'';position:absolute;right:-2px;bottom:-2px;width:12px;height:12px;border-radius:50%;
+  background:#fff;border:2px solid #0b2a33;
   background-image:linear-gradient(135deg,#f00,#ff0,#0f0,#0ff,#00f,#f0f);
 }
 
 #palette{
   position:absolute;display:none;background:#123b40;padding:12px;border-radius:16px;
   border:1px solid #00ffc3;box-shadow:0 15px 35px rgba(0,0,0,.7);
-  z-index:60;width:188px;
-  grid-template-columns:repeat(4,1fr);gap:8px;
+  z-index:60;width:188px;grid-template-columns:repeat(4,1fr);gap:8px;
 }
 #palette.open{display:grid}
 .swatch{
   width:34px;height:34px;border-radius:50%;cursor:pointer;
-  border:2px solid rgba(255,255,255,.25);transition:.12s;
-  box-shadow:0 2px 5px rgba(0,0,0,.4);
+  border:2px solid rgba(255,255,255,.25);transition:.12s;box-shadow:0 2px 5px rgba(0,0,0,.4);
 }
 .swatch:hover{transform:scale(1.15);border-color:#fff;box-shadow:0 0 10px rgba(0,255,200,.6)}
 .swatch.sel{border-color:#0cd4b6;box-shadow:0 0 12px rgba(0,255,200,.9);transform:scale(1.1)}
 .custom-swatch{
   width:100%;height:34px;border-radius:10px;border:1px dashed rgba(0,255,200,.5);
   background:rgba(0,255,200,.08);cursor:pointer;color:#b0f0e0;font-size:.7rem;
-  display:flex;align-items:center;justify-content:center;gap:4px;
-  grid-column:span 4;transition:.15s;
+  display:flex;align-items:center;justify-content:center;gap:4px;grid-column:span 4;transition:.15s;
 }
 .custom-swatch:hover{background:rgba(0,255,200,.2);color:#fff}
 
 .sz-label{font-size:.55rem;color:#9fd9d0;letter-spacing:1px;text-transform:uppercase}
 input[type=range]{width:44px;accent-color:#0cd4b6;flex-shrink:0}
 
-/* ====== РАБОЧАЯ ЗОНА ====== */
 .cvwrap{flex:1;position:relative;overflow:hidden;cursor:grab;background-color:#fff}
 .cvwrap.dragging{cursor:grabbing}
 #cv{position:absolute;left:0;top:0;transform-origin:0 0;will-change:transform}
@@ -124,37 +113,58 @@ input[type=range]{width:44px;accent-color:#0cd4b6;flex-shrink:0}
 
 #textLayer{
   position:absolute;left:0;top:0;width:100%;height:100%;
-  pointer-events:none;z-index:8;
-  transform-origin:0 0;
+  pointer-events:none;z-index:8;transform-origin:0 0;
 }
 .text-sticker{
-  position:absolute;pointer-events:auto;
-  padding:2px 4px;
-  font-family:'Segoe UI',system-ui,sans-serif;
-  line-height:1.3;
-  white-space:pre-wrap;word-break:break-word;
-  min-width:20px;min-height:20px;
-  border:1px dashed transparent;
-  border-radius:3px;
-  cursor:default;
-  user-select:none;
+  position:absolute;pointer-events:auto;padding:2px 4px;
+  font-family:'Segoe UI',system-ui,sans-serif;line-height:1.3;
+  white-space:pre-wrap;word-break:break-word;min-width:20px;min-height:20px;
+  border:1px dashed transparent;border-radius:3px;cursor:default;user-select:none;
 }
 .cvwrap.sel .text-sticker{cursor:move}
 .text-sticker.selected{border-color:#0cd4b6;box-shadow:0 0 0 1px #0cd4b6;background:rgba(12,212,182,.08)}
-.text-sticker.editing{pointer-events:none;opacity:.15}
 
+/* ====== ТЕКСТОВЫЙ РЕДАКТОР (визуальное поле ввода поверх доски) ====== */
 #textEditor{
   position:absolute;z-index:40;display:none;
-  background:rgba(255,255,255,.97);
+  background:#fff;
   border:2px solid #0cd4b6;border-radius:6px;
-  padding:2px 4px;
-  min-width:80px;min-height:28px;
-  outline:none;resize:none;
+  padding:4px 6px;
+  min-width:80px;min-height:32px;
+  outline:none;
   font-family:'Segoe UI',system-ui,sans-serif;
   line-height:1.3;
   box-shadow:0 6px 24px rgba(0,255,200,.4);
   transform-origin:0 0;
+  overflow:visible;
 }
+#textEditor:empty::before{
+  content:attr(data-placeholder);
+  color:#aaa;pointer-events:none;
+}
+
+/* ====== ПАНЕЛЬ ФОРМАТИРОВАНИЯ (появляется сразу после T) ====== */
+#textFormat{
+  position:absolute;display:none;z-index:70;
+  background:linear-gradient(145deg,#0b2a33,#123b40);
+  border:1px solid #0cd4b6;border-radius:14px;
+  padding:10px;box-shadow:0 15px 40px rgba(0,0,0,.8);
+  grid-template-columns:repeat(4,1fr);gap:6px;width:340px;
+}
+#textFormat.open{display:grid}
+.tf-btn{
+  height:38px;border-radius:10px;border:1px solid rgba(0,255,200,.35);
+  background:rgba(255,255,255,.05);color:#c8fff0;font-size:.72rem;
+  cursor:pointer;transition:.12s;font-weight:600;
+  display:flex;align-items:center;justify-content:center;
+  white-space:nowrap;padding:0 4px;
+}
+.tf-btn:hover{background:rgba(0,255,200,.2);color:#fff;border-color:#7fffd4}
+.tf-btn.active{background:linear-gradient(135deg,#0a9e8a,#0cd4b6);color:#fff;border-color:#7fffd4;box-shadow:0 0 10px rgba(0,255,200,.5)}
+.tf-sep{grid-column:span 4;height:1px;background:rgba(0,255,200,.2);margin:4px 0}
+.tf-label{grid-column:span 4;font-size:.58rem;color:#9fd9d0;letter-spacing:1px;text-transform:uppercase;text-align:left;padding:2px 4px}
+.tf-actions{grid-column:span 4;display:flex;gap:6px}
+.tf-actions .tf-btn{flex:1}
 
 .zoombar{
   position:absolute;right:12px;bottom:12px;display:flex;gap:5px;align-items:center;
@@ -169,28 +179,19 @@ input[type=range]{width:44px;accent-color:#0cd4b6;flex-shrink:0}
 .zoombar button:hover{background:rgba(0,255,200,.2);color:#fff}
 .zoombar span{font-size:.7rem;color:#b0f0e0;min-width:40px;text-align:center;font-family:monospace}
 
-#textFormat{
-  position:absolute;display:none;z-index:70;
+#photoHint{
+  position:fixed;display:none;z-index:200;
   background:linear-gradient(145deg,#0b2a33,#123b40);
   border:1px solid #0cd4b6;border-radius:14px;
-  padding:8px;box-shadow:0 15px 40px rgba(0,0,0,.8);
-  grid-template-columns:repeat(2,1fr);gap:6px;width:260px;
+  padding:14px 18px;box-shadow:0 15px 40px rgba(0,0,0,.8);
+  color:#e0fff5;font-size:.8rem;line-height:1.6;max-width:300px;
 }
-#textFormat.open{display:grid}
-.tf-label{
-  grid-column:span 2;font-size:.58rem;color:#9fd9d0;letter-spacing:1px;
-  text-transform:uppercase;text-align:left;padding:2px 4px;
+#photoHint.show{display:block}
+#photoHint b{color:#7fffd4}
+#photoHint kbd{
+  background:rgba(0,255,200,.15);border-radius:5px;padding:2px 6px;
+  font-family:monospace;color:#fff;font-size:.78rem;border:1px solid rgba(0,255,200,.3);
 }
-.tf-btn{
-  height:36px;border-radius:10px;border:1px solid rgba(0,255,200,.35);
-  background:rgba(255,255,255,.05);color:#c8fff0;font-size:.72rem;
-  cursor:pointer;transition:.12s;font-weight:600;
-  display:flex;align-items:center;justify-content:center;
-  white-space:nowrap;padding:0 4px;
-}
-.tf-btn:hover{background:rgba(0,255,200,.2);color:#fff;border-color:#7fffd4}
-.tf-btn.active{background:linear-gradient(135deg,#0a9e8a,#0cd4b6);color:#fff;border-color:#7fffd4}
-.tf-sep{grid-column:span 2;height:1px;background:rgba(0,255,200,.2);margin:4px 0}
 
 .cvwrap.dropping::after{
   content:'Отпусти, чтобы вставить фото';
@@ -198,22 +199,6 @@ input[type=range]{width:44px;accent-color:#0cd4b6;flex-shrink:0}
   display:flex;align-items:center;justify-content:center;
   background:rgba(0,255,200,.12);color:#0a5e4e;font-weight:700;font-size:1.1rem;
   pointer-events:none;z-index:30;
-}
-
-/* окошко-подсказка для фото */
-#photoHint{
-  position:fixed;display:none;z-index:200;
-  background:linear-gradient(145deg,#0b2a33,#123b40);
-  border:1px solid #0cd4b6;border-radius:14px;
-  padding:14px 18px;box-shadow:0 15px 40px rgba(0,0,0,.8);
-  color:#e0fff5;font-size:.8rem;line-height:1.6;
-  max-width:300px;
-}
-#photoHint.show{display:block}
-#photoHint b{color:#7fffd4}
-#photoHint kbd{
-  background:rgba(0,255,200,.15);border-radius:5px;padding:2px 6px;
-  font-family:monospace;color:#fff;font-size:.78rem;border:1px solid rgba(0,255,200,.3);
 }
 
 .overlay{
@@ -234,26 +219,20 @@ input[type=range]{width:44px;accent-color:#0cd4b6;flex-shrink:0}
 .big-warning{
   background:linear-gradient(135deg,rgba(255,180,50,.18),rgba(255,90,90,.12));
   border:3px solid #ffb432;border-radius:18px;padding:16px 18px;
-  margin-bottom:16px;text-align:center;color:#fff;
-  box-shadow:0 0 24px rgba(255,180,50,.35);
+  margin-bottom:16px;text-align:center;color:#fff;box-shadow:0 0 24px rgba(255,180,50,.35);
 }
 .big-warning .main-line{
   font-size:1.15rem;font-weight:900;letter-spacing:.3px;line-height:1.35;
-  color:#ffe4a0;text-shadow:0 2px 8px rgba(255,180,50,.5);
-  margin-bottom:6px;text-transform:uppercase;
+  color:#ffe4a0;text-shadow:0 2px 8px rgba(255,180,50,.5);margin-bottom:6px;text-transform:uppercase;
 }
 .big-warning .sub-line{font-size:.78rem;color:#ffd47a;line-height:1.45}
 
 .big-notice{
   background:linear-gradient(135deg,rgba(0,255,200,.12),rgba(255,200,50,.1));
-  border:2px solid rgba(0,255,200,.5);
-  border-radius:18px;padding:14px 16px;margin-bottom:18px;text-align:left;
-  color:#e0fff5;font-size:.78rem;line-height:1.55;
+  border:2px solid rgba(0,255,200,.5);border-radius:18px;padding:14px 16px;
+  margin-bottom:18px;text-align:left;color:#e0fff5;font-size:.78rem;line-height:1.55;
 }
-.big-notice .title{
-  font-size:.95rem;font-weight:800;color:#7fffd4;margin-bottom:8px;
-  display:flex;align-items:center;gap:8px;
-}
+.big-notice .title{font-size:.95rem;font-weight:800;color:#7fffd4;margin-bottom:8px;display:flex;align-items:center;gap:8px}
 .big-notice ol{margin:8px 0 0 18px;color:#c8fff0}
 .big-notice li{margin-bottom:3px}
 .big-notice b{color:#ffe4a0}
@@ -339,10 +318,10 @@ input[type=range]{width:44px;accent-color:#0cd4b6;flex-shrink:0}
     <button class="tb on" id="tPen" title="Кисть (B)">
       <svg viewBox="0 0 24 24"><path d="M4 20l4-1L20 7a2 2 0 0 0-3-3L5 16l-1 4z"/></svg>
     </button>
-    <button class="tb" id="tText" title="Текст (T) — клик на доске левой кнопкой, чтобы написать">
+    <button class="tb" id="tText" title="Текст (T) — клик на доске, чтобы написать">
       <svg viewBox="0 0 24 24"><polyline points="4,7 4,4 20,4 20,7"/><line x1="9" y1="20" x2="15" y2="20"/><line x1="12" y1="4" x2="12" y2="20"/></svg>
     </button>
-    <button class="tb" id="tPhoto" data-tip="Фото: Ctrl+V или перетащи файл" title="Добавить фото">
+    <button class="tb" id="tPhoto" data-tip="Фото: Ctrl+V или перетащи файл">
       <svg viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
     </button>
     <button class="tb" id="tCursor" title="Курсор — таскать и масштабировать (V)">
@@ -373,14 +352,14 @@ input[type=range]{width:44px;accent-color:#0cd4b6;flex-shrink:0}
   <div class="cvwrap" id="wrap">
     <canvas id="cv" width="4000" height="3000"></canvas>
     <div id="textLayer"></div>
-    <textarea id="textEditor"></textarea>
+    <div id="textEditor" contenteditable="true" data-placeholder="Начни печатать..."></div>
     <div class="zoombar">
       <button id="zOut" title="−">−</button>
       <span id="zVal">100%</span>
       <button id="zIn" title="+">+</button>
     </div>
     <div class="hint" id="hint">
-      <kbd>B</kbd>кисть <kbd>T</kbd>текст <kbd>V</kbd>курсор · фото: <kbd>Ctrl+V</kbd> или 📎 · двойной клик по тексту — формат
+      <kbd>B</kbd>кисть <kbd>T</kbd>текст <kbd>V</kbd>курсор · фото: <kbd>Ctrl+V</kbd> или 📎
     </div>
   </div>
 </main>
@@ -391,11 +370,12 @@ input[type=range]{width:44px;accent-color:#0cd4b6;flex-shrink:0}
   <b>Добавить фото</b><br>
   Вариант 1: нажми <kbd>Ctrl</kbd> + <kbd>V</kbd> (скопируй картинку заранее)<br>
   Вариант 2: перетащи файл картинки прямо на доску<br>
-  Вариант 3: нажми 📎 и выбери файл
+  Вариант 3: выбери файл в открывшемся окне
 </div>
 
+<!-- ПАНЕЛЬ ФОРМАТИРОВАНИЯ ТЕКСТА -->
 <div id="textFormat">
-  <div class="tf-label">ФОРМАТИРОВАНИЕ ТЕКСТА</div>
+  <div class="tf-label">СТИЛЬ</div>
   <button class="tf-btn" data-fmt="bold"><b>Жирный</b></button>
   <button class="tf-btn" data-fmt="italic"><i>Курсив</i></button>
   <button class="tf-btn" data-fmt="sup">Степень x²</button>
@@ -407,9 +387,10 @@ input[type=range]{width:44px;accent-color:#0cd4b6;flex-shrink:0}
   <button class="tf-btn" data-fmt="u1"><u>Подчёрк 1</u></button>
   <button class="tf-btn" data-fmt="u2"><u style="text-decoration:underline double">Подчёрк 2</u></button>
   <div class="tf-sep"></div>
-  <button class="tf-btn" data-fmt="edit" style="grid-column:span 2;background:rgba(12,212,182,.2)">✎ Редактировать текст</button>
-  <button class="tf-btn" data-fmt="del" style="background:rgba(255,80,80,.2);color:#ffb0b0">🗑 Удалить</button>
-  <button class="tf-btn" data-fmt="close">✕ Закрыть</button>
+  <div class="tf-actions">
+    <button class="tf-btn" data-fmt="done" style="background:rgba(12,212,182,.25)">✓ Готово</button>
+    <button class="tf-btn" data-fmt="del" style="background:rgba(255,80,80,.2);color:#ffb0b0">🗑 Удалить</button>
+  </div>
 </div>
 
 <div class="overlay" id="ov">
@@ -506,7 +487,7 @@ function applyView(){
   textLayer.style.transform=`translate(${view.x}px,${view.y}px) scale(${view.scale})`;
   zVal.textContent=Math.round(view.scale*100)+'%';
   updateWrapBg();
-  if(textEditor.style.display==='block') syncEditorPos();
+  syncEditorPos();
 }
 function setScale(s,cx,cy){
   const ns=Math.min(4,Math.max(0.1,s));
@@ -552,89 +533,207 @@ function toCanvas(e){
 }
 
 /* ============================================================
-   ТЕКСТ
+   ТЕКСТ — новая логика
    ============================================================ */
 function makeId(){return 't'+Date.now()+Math.floor(Math.random()*9999);}
 
-function createTextAt(x,y){
+/* Текущий текст, который редактируется */
+let editingTextObj = null;
+
+function startTextInput(x, y){
   if(boardRole==='viewer') return;
-  const t = {id:makeId(), x, y, html:'', color:color, fontSize:Math.max(18, size*2.5)};
+  finishTextInput(); // закрыть предыдущий, если был
+
+  // Создаём объект текста
+  const t = {
+    id: makeId(),
+    x: x,
+    y: y,
+    html: '',
+    color: color,
+    fontSize: Math.max(20, size * 3),
+    bold: false, italic: false, sup: false, sub: false,
+    hl: false, over: false, u1: false, u2: false
+  };
   texts.push(t);
-  startEditing(t.id);
-}
-function startEditing(id){
-  const t = texts.find(x=>x.id===id);
-  if(!t) return;
-  closeEditor(true);
-  editingId = id;
-  const sx = t.x*view.scale+view.x;
-  const sy = t.y*view.scale+view.y;
+  editingTextObj = t;
+  editingId = t.id;
+
+  // Показываем поле ввода на месте
   textEditor.style.display='block';
-  textEditor.style.left = sx+'px';
-  textEditor.style.top = sy+'px';
+  textEditor.innerHTML='';
   textEditor.style.color = t.color;
-  textEditor.style.fontSize = (t.fontSize*view.scale)+'px';
-  textEditor.value = stripTags(t.html) || '';
-  renderStickers();
+  textEditor.style.fontSize = (t.fontSize * view.scale) + 'px';
+  syncEditorPos();
   textEditor.focus();
-  autoResize();
+
+  // Показываем панель форматирования рядом с текстом
+  const rect = wrap.getBoundingClientRect();
+  const sx = t.x * view.scale + view.x + rect.left;
+  const sy = t.y * view.scale + view.y + rect.top;
+  openTextFormat(sx + 20, sy + 40);
+
+  // Скрываем стикер, пока редактируем
+  renderStickers();
 }
+
 function syncEditorPos(){
-  if(!editingId) return;
-  const t = texts.find(x=>x.id===editingId);
-  if(!t) return;
-  const sx = t.x*view.scale+view.x;
-  const sy = t.y*view.scale+view.y;
-  textEditor.style.left = sx+'px';
-  textEditor.style.top = sy+'px';
-  textEditor.style.fontSize = (t.fontSize*view.scale)+'px';
+  if(!editingTextObj) return;
+  const t = editingTextObj;
+  const sx = t.x * view.scale + view.x;
+  const sy = t.y * view.scale + view.y;
+  textEditor.style.left = sx + 'px';
+  textEditor.style.top = sy + 'px';
+  textEditor.style.fontSize = (t.fontSize * view.scale) + 'px';
 }
-function closeEditor(save=true){
-  if(textEditor.style.display!=='block') return;
-  const t = texts.find(x=>x.id===editingId);
-  if(t && save){
-    const v = textEditor.value.trim();
-    if(v){
-      t.html = escapeHtml(v);
-    } else {
-      const idx=texts.indexOf(t);
-      if(idx>=0) texts.splice(idx,1);
-      if(selected && selected.type==='text' && selected.id===t.id) selected=null;
-    }
-  } else if(t && !save && !t.html){
-    const idx=texts.indexOf(t);
-    if(idx>=0) texts.splice(idx,1);
+
+/* Применение форматов к редактируемому тексту */
+function applyCurrentFormats(){
+  if(!editingTextObj) return;
+  const t = editingTextObj;
+  let html = textEditor.innerHTML;
+  // Применяем через span-обёртки к содержимому прямо в редакторе
+  // Проще: обновляем флаги и перерисовываем поле ввода
+  updateEditorStyle();
+}
+
+function updateEditorStyle(){
+  if(!editingTextObj) return;
+  const t = editingTextObj;
+  let style = `color:${t.color};font-size:${t.fontSize*view.scale}px;`;
+  if(t.bold) style += 'font-weight:700;';
+  else style += 'font-weight:400;';
+  if(t.italic) style += 'font-style:italic;';
+  else style += 'font-style:normal;';
+  if(t.hl) style += 'background:#ffff00;';
+  else style += 'background:transparent;';
+  let deco = [];
+  if(t.u1) deco.push('underline');
+  if(t.u2) deco.push('underline double');
+  if(t.over) deco.push('overline');
+  if(deco.length) style += `text-decoration:${deco.join(' ')};`;
+  else style += 'text-decoration:none;';
+  textEditor.style.cssText = style + `
+    position:absolute;z-index:40;display:block;
+    border:2px solid #0cd4b6;border-radius:6px;
+    padding:4px 6px;min-width:80px;min-height:32px;
+    outline:none;font-family:'Segoe UI',system-ui,sans-serif;
+    line-height:1.3;box-shadow:0 6px 24px rgba(0,255,200,.4);
+    transform-origin:0 0;overflow:visible;
+  `;
+}
+
+function finishTextInput(save=true){
+  if(!editingTextObj) return;
+  const t = editingTextObj;
+  const html = textEditor.innerHTML.trim();
+  if(save && html){
+    t.html = html;
+    // применяем форматы, если были флаги
+    applyFormatsToHtml(t);
+  } else {
+    // удаляем пустой
+    const idx = texts.indexOf(t);
+    if(idx >= 0) texts.splice(idx, 1);
   }
   textEditor.style.display='none';
-  textEditor.value='';
-  editingId=null;
+  textEditor.innerHTML='';
+  editingTextObj = null;
+  editingId = null;
+  textFormat.classList.remove('open');
   renderStickers();
   saveBoard();
 }
-function autoResize(){
-  textEditor.style.height='auto';
-  textEditor.style.height=(textEditor.scrollHeight+4)+'px';
-  textEditor.style.minWidth='100px';
-  textEditor.style.width=(Math.max(120,textEditor.scrollWidth+10))+'px';
+
+function applyFormatsToHtml(t){
+  // Применяем флаги как обёртки ко всему содержимому
+  let h = t.html;
+  // Убираем уже существующие обёртки
+  h = h.replace(/<b>|<\/b>/g,'').replace(/<i>|<\/i>/g,'')
+       .replace(/<sup>|<\/sup>/g,'').replace(/<sub>|<\/sub>/g,'')
+       .replace(/<span style="background:#ffff00">|<\/span>/g,'')
+       .replace(/<span style="text-decoration:overline">|<\/span>/g,'')
+       .replace(/<u>|<\/u>/g,'')
+       .replace(/<span style="text-decoration:underline double">|<\/span>/g,'');
+  if(t.bold) h = '<b>'+h+'</b>';
+  if(t.italic) h = '<i>'+h+'</i>';
+  if(t.sup) h = '<sup>'+h+'</sup>';
+  if(t.sub) h = '<sub>'+h+'</sub>';
+  if(t.hl) h = '<span style="background:#ffff00">'+h+'</span>';
+  if(t.over) h = '<span style="text-decoration:overline">'+h+'</span>';
+  if(t.u1) h = '<u>'+h+'</u>';
+  if(t.u2) h = '<span style="text-decoration:underline double">'+h+'</span>';
+  t.html = h;
 }
-textEditor.addEventListener('input',autoResize);
+
+/* панель форматирования */
+function openTextFormat(x,y){
+  textFormat.classList.add('open');
+  textFormat.style.left = Math.min(x, window.innerWidth-360)+'px';
+  textFormat.style.top = Math.min(y, window.innerHeight-280)+'px';
+  updateFormatButtons();
+}
+function updateFormatButtons(){
+  if(!editingTextObj) return;
+  const t = editingTextObj;
+  const map = {bold:t.bold, italic:t.italic, sup:t.sup, sub:t.sub, hl:t.hl, over:t.over, u1:t.u1, u2:t.u2};
+  textFormat.querySelectorAll('.tf-btn').forEach(btn=>{
+    const f = btn.dataset.fmt;
+    if(map.hasOwnProperty(f)){
+      btn.classList.toggle('active', !!map[f]);
+    }
+  });
+}
+
+textFormat.querySelectorAll('.tf-btn').forEach(btn=>{
+  btn.onclick=(e)=>{
+    e.stopPropagation();
+    const fmt = btn.dataset.fmt;
+    if(fmt==='done'){ finishTextInput(true); return; }
+    if(fmt==='del'){
+      if(editingTextObj){
+        const idx = texts.indexOf(editingTextObj);
+        if(idx>=0) texts.splice(idx,1);
+        editingTextObj = null;
+        editingId = null;
+        textEditor.style.display='none';
+        textEditor.innerHTML='';
+        textFormat.classList.remove('open');
+        renderStickers();
+        saveBoard();
+      }
+      return;
+    }
+    if(!editingTextObj) return;
+    // Переключаем флаг
+    editingTextObj[fmt] = !editingTextObj[fmt];
+    updateEditorStyle();
+    updateFormatButtons();
+    textEditor.focus();
+  };
+});
+document.addEventListener('click',e=>{
+  if(!textFormat.contains(e.target) && e.target!==textEditor && textEditor.style.display!=='block'){
+    textFormat.classList.remove('open');
+  }
+});
+
+/* клик вне редактора — сохранить */
+document.addEventListener('mousedown',e=>{
+  if(editingTextObj && !textEditor.contains(e.target) && !textFormat.contains(e.target)){
+    finishTextInput(true);
+  }
+});
 textEditor.addEventListener('keydown',e=>{
-  if(e.key==='Escape'){ e.preventDefault(); closeEditor(false); }
+  if(e.key==='Escape'){ e.preventDefault(); finishTextInput(false); }
 });
-textEditor.addEventListener('blur',()=>{
-  setTimeout(()=>{
-    if(document.activeElement===textFormat || textFormat.contains(document.activeElement)) return;
-    if(editingId) closeEditor(true);
-  },150);
+textEditor.addEventListener('input',()=>{
+  // авторазмер
+  textEditor.style.height = 'auto';
+  textEditor.style.height = (textEditor.scrollHeight) + 'px';
 });
 
-function escapeHtml(s){
-  return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
-}
-function stripTags(s){
-  const d=document.createElement('div'); d.innerHTML=s; return d.textContent||'';
-}
-
+/* отрисовка стикеров */
 function renderStickers(){
   textLayer.innerHTML='';
   texts.forEach(t=>{
@@ -646,19 +745,20 @@ function renderStickers(){
     el.style.color = t.color || '#000';
     el.style.fontSize = t.fontSize+'px';
     el.innerHTML = t.html || '';
-    if(editingId===t.id) el.classList.add('editing');
     if(selected && selected.type==='text' && selected.id===t.id) el.classList.add('selected');
     el.addEventListener('mousedown', onStickerMouseDown);
     el.addEventListener('dblclick', onStickerDblClick);
     textLayer.appendChild(el);
   });
 }
+
 function onStickerMouseDown(e){
   if(boardRole==='viewer') return;
-  if(e.button!==0) return; // только левая
+  if(e.button!==0) return;
   const id = e.currentTarget.dataset.id;
   const t = texts.find(x=>x.id===id);
   if(!t) return;
+
   if(tool==='sel'){
     e.preventDefault(); e.stopPropagation();
     selected = {type:'text', id:t.id};
@@ -668,9 +768,21 @@ function onStickerMouseDown(e){
     renderStickers();
   } else if(tool==='text'){
     e.preventDefault(); e.stopPropagation();
-    startEditing(t.id);
+    // редактируем существующий
+    finishTextInput(true);
+    editingTextObj = t;
+    editingId = t.id;
+    textEditor.style.display='block';
+    textEditor.innerHTML = t.html || '';
+    updateEditorStyle();
+    syncEditorPos();
+    textEditor.focus();
+    const rect = wrap.getBoundingClientRect();
+    const sx = t.x * view.scale + view.x + rect.left;
+    const sy = t.y * view.scale + view.y + rect.top;
+    openTextFormat(sx + 20, sy + 40);
+    renderStickers();
   } else {
-    // любым другим инструментом — просто выделяем
     e.preventDefault(); e.stopPropagation();
     selected = {type:'text', id:t.id};
     renderStickers();
@@ -682,80 +794,10 @@ function onStickerDblClick(e){
   const id = e.currentTarget.dataset.id;
   const t = texts.find(x=>x.id===id);
   if(!t) return;
-  selected = {type:'text', id:t.id};
-  renderStickers();
-  openTextFormat(e.clientX+10, e.clientY+10);
+  // Переключаемся на текст и открываем редактор
+  document.getElementById('tText').click();
+  onStickerMouseDown({...e, currentTarget:e.currentTarget, button:0});
 }
-
-/* формат */
-function openTextFormat(x,y){
-  textFormat.classList.add('open');
-  textFormat.style.left = Math.min(x, window.innerWidth-270)+'px';
-  textFormat.style.top = Math.min(y, window.innerHeight-320)+'px';
-  updateFormatButtons();
-}
-function updateFormatButtons(){
-  if(!selected || selected.type!=='text') return;
-  const t = texts.find(x=>x.id===selected.id);
-  if(!t) return;
-  const h = t.html||'';
-  const map={bold:'<b>',italic:'<i>',sup:'<sup>',sub:'<sub>',hl:'background:#ffff00',over:'overline',u1:'<u>',u2:'underline double'};
-  textFormat.querySelectorAll('.tf-btn').forEach(btn=>{
-    const f=btn.dataset.fmt;
-    if(!map[f]) return;
-    btn.classList.toggle('active', h.includes(map[f]));
-  });
-}
-function applyFormatToSelected(fmt){
-  if(!selected || selected.type!=='text') return;
-  const t = texts.find(x=>x.id===selected.id);
-  if(!t) return;
-  const cur = t.html || '';
-  const wrap = {
-    bold:['<b>','</b>'], italic:['<i>','</i>'], sup:['<sup>','</sup>'], sub:['<sub>','</sub>'],
-    hl:['<span style="background:#ffff00">','</span>'],
-    over:['<span style="text-decoration:overline">','</span>'],
-    u1:['<u>','</u>'],
-    u2:['<span style="text-decoration:underline double">','</span>']
-  }[fmt];
-  if(!wrap) return;
-  const [open,close] = wrap;
-  if(cur.includes(open) && cur.includes(close)){
-    t.html = cur.replace(open,'').replace(close,'');
-  } else {
-    t.html = open + cur + close;
-  }
-  renderStickers();
-  saveBoard();
-  updateFormatButtons();
-}
-textFormat.querySelectorAll('.tf-btn').forEach(btn=>{
-  btn.onclick=(e)=>{
-    e.stopPropagation();
-    const fmt = btn.dataset.fmt;
-    if(fmt==='close'){ textFormat.classList.remove('open'); return; }
-    if(!selected || selected.type!=='text'){ return; }
-    const t = texts.find(x=>x.id===selected.id);
-    if(!t) return;
-    if(fmt==='del'){
-      const idx=texts.indexOf(t);
-      if(idx>=0) texts.splice(idx,1);
-      selected=null;
-      textFormat.classList.remove('open');
-      renderStickers(); saveBoard();
-      return;
-    }
-    if(fmt==='edit'){
-      startEditing(t.id);
-      textFormat.classList.remove('open');
-      return;
-    }
-    applyFormatToSelected(fmt);
-  };
-});
-document.addEventListener('click',e=>{
-  if(!textFormat.contains(e.target)) textFormat.classList.remove('open');
-});
 
 /* ============ РИСОВАНИЕ ============ */
 function startDraw(e){
@@ -764,9 +806,9 @@ function startDraw(e){
   if(e.button!==0) return;
 
   if(tool==='text'){
-    if(editingId){ closeEditor(true); return; }
     const p0=toCanvas(e);
-    createTextAt(p0.x, p0.y);
+    // Проверяем — может кликнули по существующему тексту (стикер ловит сам)
+    startTextInput(p0.x, p0.y);
     return;
   }
 
@@ -879,17 +921,13 @@ function redrawCanvas(){
     const p = photos.find(x=>x===selected.p);
     if(p){
       ctx.save();
-      ctx.strokeStyle='#0cd4b6';
-      ctx.lineWidth=2/view.scale;
+      ctx.strokeStyle='#0cd4b6';ctx.lineWidth=2/view.scale;
       ctx.setLineDash([8/view.scale,5/view.scale]);
       ctx.strokeRect(p.x,p.y,p.w,p.h);
       ctx.setLineDash([]);
       const hs=8/view.scale;
-      ctx.fillStyle='#0cd4b6';
-      ctx.strokeStyle='#fff';
-      ctx.lineWidth=2/view.scale;
-      ctx.beginPath();
-      ctx.arc(p.x+p.w, p.y+p.h, hs, 0, Math.PI*2);
+      ctx.fillStyle='#0cd4b6';ctx.strokeStyle='#fff';ctx.lineWidth=2/view.scale;
+      ctx.beginPath();ctx.arc(p.x+p.w, p.y+p.h, hs, 0, Math.PI*2);
       ctx.fill(); ctx.stroke();
       ctx.restore();
     }
@@ -934,15 +972,6 @@ cv.addEventListener('contextmenu',e=>{
     photos.splice(hit.index,1);
     if(selected && selected.type==='photo' && selected.p===hit.p) selected=null;
     redrawCanvas(); saveBoard();
-    return;
-  }
-  const hitTxt=hitText(p0.x,p0.y);
-  if(hitTxt){
-    e.preventDefault();
-    const idx=texts.indexOf(hitTxt);
-    if(idx>=0) texts.splice(idx,1);
-    if(selected && selected.type==='text' && selected.id===hitTxt.id) selected=null;
-    renderStickers(); saveBoard();
   }
 });
 
@@ -957,28 +986,13 @@ cv.addEventListener('wheel',e=>{
   }
 },{passive:false});
 
-/* хит по тексту на canvas (для правого клика) */
-function hitText(x,y){
-  for(let i=texts.length-1;i>=0;i--){
-    const t=texts[i];
-    const el = textLayer.querySelector(`[data-id="${t.id}"]`);
-    if(el){
-      const w = el.offsetWidth, h = el.offsetHeight;
-      if(x>=t.x && x<=t.x+w && y>=t.y && y<=t.y+h) return t;
-    }
-  }
-  return null;
-}
-
-/* ============ КНОПКА ФОТО (скрепка) ============ */
+/* ============ ФОТО: кнопка-скрепка ============ */
 document.getElementById('tPhoto').onclick=()=>{
   if(boardRole==='viewer') return;
-  // Показываем окошко с подсказкой
   const r = document.getElementById('tPhoto').getBoundingClientRect();
   photoHint.classList.add('show');
   photoHint.style.left = (r.right+10)+'px';
   photoHint.style.top = Math.min(r.top, window.innerHeight-160)+'px';
-  // И открываем выбор файла
   const inp = document.createElement('input');
   inp.type='file'; inp.accept='image/*'; inp.multiple=true;
   inp.onchange=()=>{
@@ -1002,7 +1016,6 @@ document.addEventListener('click',e=>{
   if(!photoHint.contains(e.target) && e.target.id!=='tPhoto') photoHint.classList.remove('show');
 });
 
-/* ============ ДОБАВЛЕНИЕ ФОТО ============ */
 function addImageFromSrc(src, dropX, dropY){
   const img=new Image();
   img.onload=()=>{
@@ -1076,7 +1089,7 @@ window.addEventListener('paste',e=>{
 const tbMap={tPen:'pen',tText:'text',tCursor:'sel',tLine:'line',tRect:'rect',tCircle:'circle',tEra:'eraser'};
 Object.keys(tbMap).forEach(id=>{
   document.getElementById(id).onclick=()=>{
-    if(editingId) closeEditor(true);
+    if(editingTextObj) finishTextInput(true);
     tool=tbMap[id];
     document.querySelectorAll('.tb').forEach(b=>b.classList.remove('on'));
     document.getElementById(id).classList.add('on');
@@ -1088,6 +1101,7 @@ document.getElementById('tClr').onclick=()=>{
   if(confirm('Очистить доску?')){
     ctx.clearRect(0,0,W,H);
     photos=[]; texts=[]; selected=null;
+    if(editingTextObj) finishTextInput(false);
     redrawCanvas(); renderStickers(); saveBoard();
   }
 };
@@ -1116,6 +1130,10 @@ swatches.forEach(c=>{
       document.getElementById('tPen').classList.add('on');
       wrap.className='cvwrap pen';
     }
+    if(editingTextObj){
+      editingTextObj.color = c;
+      updateEditorStyle();
+    }
   };
   palette.appendChild(d);
 });
@@ -1129,6 +1147,7 @@ custom.onclick=()=>{
     color=inp.value;
     cp.style.background=color;
     document.querySelectorAll('.swatch').forEach(s=>s.classList.remove('sel'));
+    if(editingTextObj){ editingTextObj.color=color; updateEditorStyle(); }
   };
   inp.click();
 };
@@ -1163,7 +1182,9 @@ function saveBoard(){
   try{
     const drawingData=cv.toDataURL('image/png');
     const photosData=photos.map(p=>({src:p.img.src,x:p.x,y:p.y,w:p.w,h:p.h}));
-    const textsData=texts.map(t=>({id:t.id,x:t.x,y:t.y,html:t.html,color:t.color,fontSize:t.fontSize}));
+    const textsData=texts.map(t=>({
+      id:t.id,x:t.x,y:t.y,html:t.html,color:t.color,fontSize:t.fontSize
+    }));
     localStorage.setItem(KP+boardId,JSON.stringify({drawing:drawingData,photos:photosData,texts:textsData,grid}));
     localStorage.setItem('gsdraw_tick_'+boardId,Date.now());
   }catch(e){console.warn('save',e)}
@@ -1247,6 +1268,7 @@ document.getElementById('create').onclick=()=>{
   showCodes(codes);
   ctx.clearRect(0,0,W,H);
   photos=[];texts=[];selected=null;
+  if(editingTextObj) finishTextInput(false);
   renderStickers();
   grid='grid';updateWrapBg();gridBtns();
   setBoardRole('organizer');
@@ -1289,7 +1311,7 @@ document.getElementById('join').onclick=()=>{
 /* ============ ГОРЯЧИЕ КЛАВИШИ ============ */
 window.addEventListener('keydown',e=>{
   if(document.activeElement===textEditor){
-    if(e.key==='Escape'){ e.preventDefault(); closeEditor(false); }
+    if(e.key==='Escape'){ e.preventDefault(); finishTextInput(false); }
     return;
   }
   if(!ov.classList.contains('hide')) return;
