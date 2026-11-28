@@ -56,10 +56,22 @@ main{flex:1;display:flex;overflow:hidden;position:relative}
   width:42px;height:42px;border-radius:12px;border:1px solid rgba(0,255,200,.3);
   background:rgba(255,255,255,.05);color:#b0f0e0;font-size:1.15rem;
   cursor:pointer;transition:.15s;flex-shrink:0;display:flex;align-items:center;justify-content:center;
+  position:relative;
 }
 .tb:hover{background:rgba(0,255,200,.15);color:#fff}
 .tb.on{background:linear-gradient(135deg,#0a9e8a,#0cd4b6);color:#fff;border-color:#7fffd4;box-shadow:0 0 14px rgba(0,255,200,.5)}
 .tb svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+
+/* подсказка у скрепки */
+.tb[data-tip]:hover::after{
+  content:attr(data-tip);
+  position:absolute;left:52px;top:50%;transform:translateY(-50%);
+  background:#123b40;color:#e0fff5;border:1px solid #0cd4b6;
+  padding:5px 10px;border-radius:8px;font-size:.62rem;white-space:nowrap;
+  z-index:100;pointer-events:none;box-shadow:0 4px 12px rgba(0,0,0,.5);
+  font-weight:500;letter-spacing:.2px;
+}
+
 .tdiv{width:32px;height:1px;background:rgba(0,255,200,.25);flex-shrink:0;margin:2px 0}
 
 .color-btn{
@@ -100,6 +112,7 @@ main{flex:1;display:flex;overflow:hidden;position:relative}
 .sz-label{font-size:.55rem;color:#9fd9d0;letter-spacing:1px;text-transform:uppercase}
 input[type=range]{width:44px;accent-color:#0cd4b6;flex-shrink:0}
 
+/* ====== РАБОЧАЯ ЗОНА ====== */
 .cvwrap{flex:1;position:relative;overflow:hidden;cursor:grab;background-color:#fff}
 .cvwrap.dragging{cursor:grabbing}
 #cv{position:absolute;left:0;top:0;transform-origin:0 0;will-change:transform}
@@ -109,19 +122,38 @@ input[type=range]{width:44px;accent-color:#0cd4b6;flex-shrink:0}
 .cvwrap.txt #cv{cursor:text}
 .cvwrap.viewer #cv{cursor:default}
 
-/* текстовый ввод — оверлей поверх canvas */
-#textInput{
-  position:absolute;display:none;z-index:50;
-  background:rgba(255,255,255,.96);
-  border:2px dashed #0cd4b6;border-radius:6px;
-  padding:4px 6px;
-  min-width:80px;min-height:28px;
-  outline:none;resize:none;
-  font-size:18px;color:#000;
-  box-shadow:0 4px 20px rgba(0,255,200,.4);
+#textLayer{
+  position:absolute;left:0;top:0;width:100%;height:100%;
+  pointer-events:none;z-index:8;
+  transform-origin:0 0;
+}
+.text-sticker{
+  position:absolute;pointer-events:auto;
+  padding:2px 4px;
   font-family:'Segoe UI',system-ui,sans-serif;
   line-height:1.3;
-  overflow:hidden;
+  white-space:pre-wrap;word-break:break-word;
+  min-width:20px;min-height:20px;
+  border:1px dashed transparent;
+  border-radius:3px;
+  cursor:default;
+  user-select:none;
+}
+.cvwrap.sel .text-sticker{cursor:move}
+.text-sticker.selected{border-color:#0cd4b6;box-shadow:0 0 0 1px #0cd4b6;background:rgba(12,212,182,.08)}
+.text-sticker.editing{pointer-events:none;opacity:.15}
+
+#textEditor{
+  position:absolute;z-index:40;display:none;
+  background:rgba(255,255,255,.97);
+  border:2px solid #0cd4b6;border-radius:6px;
+  padding:2px 4px;
+  min-width:80px;min-height:28px;
+  outline:none;resize:none;
+  font-family:'Segoe UI',system-ui,sans-serif;
+  line-height:1.3;
+  box-shadow:0 6px 24px rgba(0,255,200,.4);
+  transform-origin:0 0;
 }
 
 .zoombar{
@@ -137,16 +169,18 @@ input[type=range]{width:44px;accent-color:#0cd4b6;flex-shrink:0}
 .zoombar button:hover{background:rgba(0,255,200,.2);color:#fff}
 .zoombar span{font-size:.7rem;color:#b0f0e0;min-width:40px;text-align:center;font-family:monospace}
 
-/* панель форматирования текста */
 #textFormat{
   position:absolute;display:none;z-index:70;
   background:linear-gradient(145deg,#0b2a33,#123b40);
   border:1px solid #0cd4b6;border-radius:14px;
   padding:8px;box-shadow:0 15px 40px rgba(0,0,0,.8);
-  grid-template-columns:repeat(4,1fr);gap:6px;
-  width:240px;
+  grid-template-columns:repeat(2,1fr);gap:6px;width:260px;
 }
 #textFormat.open{display:grid}
+.tf-label{
+  grid-column:span 2;font-size:.58rem;color:#9fd9d0;letter-spacing:1px;
+  text-transform:uppercase;text-align:left;padding:2px 4px;
+}
 .tf-btn{
   height:36px;border-radius:10px;border:1px solid rgba(0,255,200,.35);
   background:rgba(255,255,255,.05);color:#c8fff0;font-size:.72rem;
@@ -156,21 +190,7 @@ input[type=range]{width:44px;accent-color:#0cd4b6;flex-shrink:0}
 }
 .tf-btn:hover{background:rgba(0,255,200,.2);color:#fff;border-color:#7fffd4}
 .tf-btn.active{background:linear-gradient(135deg,#0a9e8a,#0cd4b6);color:#fff;border-color:#7fffd4}
-.tf-label{
-  grid-column:span 4;font-size:.58rem;color:#9fd9d0;letter-spacing:1px;
-  text-transform:uppercase;text-align:left;padding:2px 4px;
-}
-.tf-row{grid-column:span 4;display:flex;gap:6px}
-.tf-row .tf-btn{flex:1}
-.tf-sep{grid-column:span 4;height:1px;background:rgba(0,255,200,.2);margin:4px 0}
-
-/* стили для отрисованного текста (внутри canvas — просто данные, но превью в textInput) */
-.txt-sup{vertical-align:super;font-size:.7em}
-.txt-sub{vertical-align:sub;font-size:.7em}
-.txt-hl{background:#ffff00}
-.txt-u1{text-decoration:underline}
-.txt-u2{text-decoration:underline double}
-.txt-over{text-decoration:overline}
+.tf-sep{grid-column:span 2;height:1px;background:rgba(0,255,200,.2);margin:4px 0}
 
 .cvwrap.dropping::after{
   content:'Отпусти, чтобы вставить фото';
@@ -178,6 +198,22 @@ input[type=range]{width:44px;accent-color:#0cd4b6;flex-shrink:0}
   display:flex;align-items:center;justify-content:center;
   background:rgba(0,255,200,.12);color:#0a5e4e;font-weight:700;font-size:1.1rem;
   pointer-events:none;z-index:30;
+}
+
+/* окошко-подсказка для фото */
+#photoHint{
+  position:fixed;display:none;z-index:200;
+  background:linear-gradient(145deg,#0b2a33,#123b40);
+  border:1px solid #0cd4b6;border-radius:14px;
+  padding:14px 18px;box-shadow:0 15px 40px rgba(0,0,0,.8);
+  color:#e0fff5;font-size:.8rem;line-height:1.6;
+  max-width:300px;
+}
+#photoHint.show{display:block}
+#photoHint b{color:#7fffd4}
+#photoHint kbd{
+  background:rgba(0,255,200,.15);border-radius:5px;padding:2px 6px;
+  font-family:monospace;color:#fff;font-size:.78rem;border:1px solid rgba(0,255,200,.3);
 }
 
 .overlay{
@@ -303,10 +339,13 @@ input[type=range]{width:44px;accent-color:#0cd4b6;flex-shrink:0}
     <button class="tb on" id="tPen" title="Кисть (B)">
       <svg viewBox="0 0 24 24"><path d="M4 20l4-1L20 7a2 2 0 0 0-3-3L5 16l-1 4z"/></svg>
     </button>
-    <button class="tb" id="tText" title="Текст (T) — клик на доске, двойной клик по тексту — форматирование">
+    <button class="tb" id="tText" title="Текст (T) — клик на доске левой кнопкой, чтобы написать">
       <svg viewBox="0 0 24 24"><polyline points="4,7 4,4 20,4 20,7"/><line x1="9" y1="20" x2="15" y2="20"/><line x1="12" y1="4" x2="12" y2="20"/></svg>
     </button>
-    <button class="tb" id="tCursor" title="Курсор — таскать и масштабировать фото/текст (V)">
+    <button class="tb" id="tPhoto" data-tip="Фото: Ctrl+V или перетащи файл" title="Добавить фото">
+      <svg viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+    </button>
+    <button class="tb" id="tCursor" title="Курсор — таскать и масштабировать (V)">
       <svg viewBox="0 0 24 24"><path d="M5 3l14 8-6 2-2 6L5 3z"/></svg>
     </button>
     <button class="tb" id="tLine" title="Линия (L)">
@@ -333,44 +372,44 @@ input[type=range]{width:44px;accent-color:#0cd4b6;flex-shrink:0}
 
   <div class="cvwrap" id="wrap">
     <canvas id="cv" width="4000" height="3000"></canvas>
-    <textarea id="textInput"></textarea>
+    <div id="textLayer"></div>
+    <textarea id="textEditor"></textarea>
     <div class="zoombar">
       <button id="zOut" title="−">−</button>
       <span id="zVal">100%</span>
       <button id="zIn" title="+">+</button>
     </div>
     <div class="hint" id="hint">
-      <kbd>B</kbd>кисть <kbd>T</kbd>текст <kbd>V</kbd>курсор <kbd>L</kbd>линия <kbd>R</kbd>прямоуг <kbd>C</kbd>круг <kbd>E</kbd>ластик · <kbd>Ctrl+V</kbd> фото · <kbd>Space</kbd> двигать · <kbd>0</kbd> вид
+      <kbd>B</kbd>кисть <kbd>T</kbd>текст <kbd>V</kbd>курсор · фото: <kbd>Ctrl+V</kbd> или 📎 · двойной клик по тексту — формат
     </div>
   </div>
 </main>
 
 <div id="palette"></div>
 
-<!-- панель форматирования текста -->
+<div id="photoHint">
+  <b>Добавить фото</b><br>
+  Вариант 1: нажми <kbd>Ctrl</kbd> + <kbd>V</kbd> (скопируй картинку заранее)<br>
+  Вариант 2: перетащи файл картинки прямо на доску<br>
+  Вариант 3: нажми 📎 и выбери файл
+</div>
+
 <div id="textFormat">
   <div class="tf-label">ФОРМАТИРОВАНИЕ ТЕКСТА</div>
-  <div class="tf-row">
-    <button class="tf-btn" data-fmt="bold" title="Жирный"><b>Ж</b></button>
-    <button class="tf-btn" data-fmt="italic" title="Курсив"><i>К</i></button>
-    <button class="tf-btn" data-fmt="sup" title="Степень (верхний индекс)">x²</button>
-    <button class="tf-btn" data-fmt="sub" title="Нижний индекс">x₂</button>
-  </div>
+  <button class="tf-btn" data-fmt="bold"><b>Жирный</b></button>
+  <button class="tf-btn" data-fmt="italic"><i>Курсив</i></button>
+  <button class="tf-btn" data-fmt="sup">Степень x²</button>
+  <button class="tf-btn" data-fmt="sub">Нижний x₂</button>
   <div class="tf-sep"></div>
-  <div class="tf-label">ВЫДЕЛЕНИЕ / ЛИНИИ</div>
-  <div class="tf-row">
-    <button class="tf-btn" data-fmt="hl" title="Выделение маркером">🟡 Фон</button>
-    <button class="tf-btn" data-fmt="over" title="Линия над текстом">◌̅ Над</button>
-  </div>
-  <div class="tf-row">
-    <button class="tf-btn" data-fmt="u1" title="Подчёркивание одной линией"><u>Подч. 1</u></button>
-    <button class="tf-btn" data-fmt="u2" title="Подчёркивание двумя линиями"><u style="text-decoration:underline double">Подч. 2</u></button>
-  </div>
+  <div class="tf-label">ВЫДЕЛЕНИЕ И ЛИНИИ</div>
+  <button class="tf-btn" data-fmt="hl">🟡 Выделение</button>
+  <button class="tf-btn" data-fmt="over">Линия над</button>
+  <button class="tf-btn" data-fmt="u1"><u>Подчёрк 1</u></button>
+  <button class="tf-btn" data-fmt="u2"><u style="text-decoration:underline double">Подчёрк 2</u></button>
   <div class="tf-sep"></div>
-  <div class="tf-row">
-    <button class="tf-btn" data-fmt="del" title="Удалить текст" style="background:rgba(255,80,80,.2);color:#ffb0b0">🗑 Удалить</button>
-    <button class="tf-btn" data-fmt="close" title="Закрыть">✕ Закрыть</button>
-  </div>
+  <button class="tf-btn" data-fmt="edit" style="grid-column:span 2;background:rgba(12,212,182,.2)">✎ Редактировать текст</button>
+  <button class="tf-btn" data-fmt="del" style="background:rgba(255,80,80,.2);color:#ffb0b0">🗑 Удалить</button>
+  <button class="tf-btn" data-fmt="close">✕ Закрыть</button>
 </div>
 
 <div class="overlay" id="ov">
@@ -421,12 +460,14 @@ input[type=range]{width:44px;accent-color:#0cd4b6;flex-shrink:0}
 /* ============ СОСТОЯНИЕ ============ */
 const cv=document.getElementById('cv'), ctx=cv.getContext('2d');
 const wrap=document.getElementById('wrap'), ov=document.getElementById('ov');
+const textLayer=document.getElementById('textLayer');
+const textEditor=document.getElementById('textEditor');
+const textFormat=document.getElementById('textFormat');
+const photoHint=document.getElementById('photoHint');
 const inputs=[...document.querySelectorAll('#digits input')];
 const cOrg=document.getElementById('cOrg'), cEdit=document.getElementById('cEdit'), cView=document.getElementById('cView');
 const zVal=document.getElementById('zVal'), hint=document.getElementById('hint');
 const roleWarn=document.getElementById('roleWarn');
-const textInput=document.getElementById('textInput');
-const textFormat=document.getElementById('textFormat');
 const W=cv.width, H=cv.height;
 
 let tool='pen', color='#0e7c6b', size=6;
@@ -436,12 +477,12 @@ let grid='grid';
 let view={x:0,y:0,scale:1};
 let panning=false, panStart=null, spaceDown=false;
 let photos=[];
-let texts=[];              // {id,x,y,html,editing}
+let texts=[];
 let selected=null;
 let dragPhoto=null, dragOffset=null;
 let resizing=null;
-let editingText=null;      // id редактируемого текста
-let textDrag=null, textDragOffset=null;
+let editingId=null;
+let dragSticker=null, dragStickerOffset=null;
 
 /* ============ СЕТКА ============ */
 function updateWrapBg(){
@@ -462,9 +503,10 @@ updateWrapBg();
 /* ============ ЗУМ / ПАНОРАМА ============ */
 function applyView(){
   cv.style.transform=`translate(${view.x}px,${view.y}px) scale(${view.scale})`;
+  textLayer.style.transform=`translate(${view.x}px,${view.y}px) scale(${view.scale})`;
   zVal.textContent=Math.round(view.scale*100)+'%';
   updateWrapBg();
-  if(textInput.style.display==='block') syncTextInputPos();
+  if(textEditor.style.display==='block') syncEditorPos();
 }
 function setScale(s,cx,cy){
   const ns=Math.min(4,Math.max(0.1,s));
@@ -491,7 +533,7 @@ wrap.addEventListener('wheel',e=>{
 },{passive:false});
 
 wrap.addEventListener('mousedown',e=>{
-  if(e.button===1 || (e.button===0 && spaceDown) || e.button===2){
+  if(e.button===1 || (e.button===0 && spaceDown)){
     e.preventDefault();
     panning=true; wrap.classList.add('dragging');
     panStart={x:e.clientX-view.x,y:e.clientY-view.y};
@@ -501,7 +543,6 @@ window.addEventListener('mousemove',e=>{
   if(panning&&panStart){ view.x=e.clientX-panStart.x; view.y=e.clientY-panStart.y; applyView(); }
 });
 window.addEventListener('mouseup',()=>{panning=false;wrap.classList.remove('dragging')});
-wrap.addEventListener('contextmenu',e=>e.preventDefault());
 
 /* ============ КООРДИНАТЫ ============ */
 function toCanvas(e){
@@ -509,214 +550,239 @@ function toCanvas(e){
   const p=e.touches?e.touches[0]:e;
   return {x:(p.clientX-rect.left)*(W/rect.width), y:(p.clientY-rect.top)*(H/rect.height)};
 }
-function toScreen(x,y){
-  const rect=wrap.getBoundingClientRect();
-  return {x:x*view.scale+view.x+rect.left, y:y*view.scale+view.y+rect.top};
-}
 
-/* ============ ТЕКСТ ============ */
-function makeTextId(){return 't'+Date.now()+Math.floor(Math.random()*1000);}
+/* ============================================================
+   ТЕКСТ
+   ============================================================ */
+function makeId(){return 't'+Date.now()+Math.floor(Math.random()*9999);}
 
-function openTextEditor(x, y, existingId){
+function createTextAt(x,y){
   if(boardRole==='viewer') return;
-  // закрываем текущий редактор
-  if(textInput.style.display==='block') closeTextEditor();
-  let textObj = existingId ? texts.find(t=>t.id===existingId) : null;
-  if(existingId && !textObj) return;
-  if(!existingId){
-    textObj = {id:makeTextId(), x, y, html:'', color, size:Math.max(14,size*3), fontSize:20};
-    texts.push(textObj);
-  }
-  editingText = textObj.id;
-  textInput.style.display='block';
-  textInput.value = textObj.html || '';
-  textInput.style.color = textObj.color || color;
-  textInput.style.fontSize = '18px';
-  syncTextInputPos();
-  textInput.focus();
-  // ставим курсор в конец
-  textInput.setSelectionRange(textInput.value.length, textInput.value.length);
+  const t = {id:makeId(), x, y, html:'', color:color, fontSize:Math.max(18, size*2.5)};
+  texts.push(t);
+  startEditing(t.id);
 }
-function syncTextInputPos(){
-  if(!editingText) return;
-  const t = texts.find(x=>x.id===editingText);
+function startEditing(id){
+  const t = texts.find(x=>x.id===id);
   if(!t) return;
-  const sc = toScreen(t.x, t.y);
-  textInput.style.left = (sc.x-2)+'px';
-  textInput.style.top = (sc.y-2)+'px';
+  closeEditor(true);
+  editingId = id;
+  const sx = t.x*view.scale+view.x;
+  const sy = t.y*view.scale+view.y;
+  textEditor.style.display='block';
+  textEditor.style.left = sx+'px';
+  textEditor.style.top = sy+'px';
+  textEditor.style.color = t.color;
+  textEditor.style.fontSize = (t.fontSize*view.scale)+'px';
+  textEditor.value = stripTags(t.html) || '';
+  renderStickers();
+  textEditor.focus();
+  autoResize();
 }
-function closeTextEditor(save=true){
-  if(textInput.style.display!=='block') return;
-  const t = texts.find(x=>x.id===editingText);
-  if(t){
-    if(save){
-      const v = textInput.value.trim();
-      if(v){
-        t.html = v;
-        t.color = t.color || color;
-      } else {
-        // пустой — удаляем
-        const idx = texts.indexOf(t);
-        if(idx>=0) texts.splice(idx,1);
-      }
+function syncEditorPos(){
+  if(!editingId) return;
+  const t = texts.find(x=>x.id===editingId);
+  if(!t) return;
+  const sx = t.x*view.scale+view.x;
+  const sy = t.y*view.scale+view.y;
+  textEditor.style.left = sx+'px';
+  textEditor.style.top = sy+'px';
+  textEditor.style.fontSize = (t.fontSize*view.scale)+'px';
+}
+function closeEditor(save=true){
+  if(textEditor.style.display!=='block') return;
+  const t = texts.find(x=>x.id===editingId);
+  if(t && save){
+    const v = textEditor.value.trim();
+    if(v){
+      t.html = escapeHtml(v);
     } else {
-      // отмена — если был только что создан пустой, удаляем
-      if(!t.html){
-        const idx = texts.indexOf(t);
-        if(idx>=0) texts.splice(idx,1);
-      }
+      const idx=texts.indexOf(t);
+      if(idx>=0) texts.splice(idx,1);
+      if(selected && selected.type==='text' && selected.id===t.id) selected=null;
     }
+  } else if(t && !save && !t.html){
+    const idx=texts.indexOf(t);
+    if(idx>=0) texts.splice(idx,1);
   }
-  textInput.style.display='none';
-  textInput.value='';
-  editingText=null;
-  textFormat.classList.remove('open');
-  redrawAll();
+  textEditor.style.display='none';
+  textEditor.value='';
+  editingId=null;
+  renderStickers();
   saveBoard();
 }
-
-/* панель форматирования */
-function openTextFormat(x, y){
-  textFormat.classList.add('open');
-  textFormat.style.left = Math.min(x, window.innerWidth-260)+'px';
-  textFormat.style.top = Math.min(y, window.innerHeight-260)+'px';
+function autoResize(){
+  textEditor.style.height='auto';
+  textEditor.style.height=(textEditor.scrollHeight+4)+'px';
+  textEditor.style.minWidth='100px';
+  textEditor.style.width=(Math.max(120,textEditor.scrollWidth+10))+'px';
 }
-textFormat.querySelectorAll('.tf-btn').forEach(btn=>{
-  btn.onclick=()=>{
-    const fmt = btn.dataset.fmt;
-    if(fmt==='close'){ textFormat.classList.remove('open'); return; }
-    if(!editingText){
-      // форматируем выделенный текст
-      if(!selected || selected.type!=='text'){ return; }
-      const t = texts.find(x=>x.id===selected.id);
-      if(!t) return;
-      applyFormat(t, fmt);
-      redrawAll(); saveBoard();
-      return;
-    }
-    const t = texts.find(x=>x.id===editingText);
-    if(!t) return;
-    if(fmt==='del'){
-      const idx = texts.indexOf(t);
-      if(idx>=0) texts.splice(idx,1);
-      closeTextEditor(false);
-      return;
-    }
-    applyFormat(t, fmt);
-    redrawAll();
-  };
+textEditor.addEventListener('input',autoResize);
+textEditor.addEventListener('keydown',e=>{
+  if(e.key==='Escape'){ e.preventDefault(); closeEditor(false); }
 });
-function applyFormat(t, fmt){
-  // оборачиваем весь текст в тег или снимаем, если уже есть
-  const map = {
-    bold:['<b>','</b>'],
-    italic:['<i>','</i>'],
-    sup:['<sup>','</sup>'],
-    sub:['<sub>','</sub>'],
+textEditor.addEventListener('blur',()=>{
+  setTimeout(()=>{
+    if(document.activeElement===textFormat || textFormat.contains(document.activeElement)) return;
+    if(editingId) closeEditor(true);
+  },150);
+});
+
+function escapeHtml(s){
+  return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+}
+function stripTags(s){
+  const d=document.createElement('div'); d.innerHTML=s; return d.textContent||'';
+}
+
+function renderStickers(){
+  textLayer.innerHTML='';
+  texts.forEach(t=>{
+    const el = document.createElement('div');
+    el.className='text-sticker';
+    el.dataset.id = t.id;
+    el.style.left = t.x+'px';
+    el.style.top = t.y+'px';
+    el.style.color = t.color || '#000';
+    el.style.fontSize = t.fontSize+'px';
+    el.innerHTML = t.html || '';
+    if(editingId===t.id) el.classList.add('editing');
+    if(selected && selected.type==='text' && selected.id===t.id) el.classList.add('selected');
+    el.addEventListener('mousedown', onStickerMouseDown);
+    el.addEventListener('dblclick', onStickerDblClick);
+    textLayer.appendChild(el);
+  });
+}
+function onStickerMouseDown(e){
+  if(boardRole==='viewer') return;
+  if(e.button!==0) return; // только левая
+  const id = e.currentTarget.dataset.id;
+  const t = texts.find(x=>x.id===id);
+  if(!t) return;
+  if(tool==='sel'){
+    e.preventDefault(); e.stopPropagation();
+    selected = {type:'text', id:t.id};
+    dragSticker = t;
+    const p0 = toCanvas(e);
+    dragStickerOffset = {x:p0.x - t.x, y:p0.y - t.y};
+    renderStickers();
+  } else if(tool==='text'){
+    e.preventDefault(); e.stopPropagation();
+    startEditing(t.id);
+  } else {
+    // любым другим инструментом — просто выделяем
+    e.preventDefault(); e.stopPropagation();
+    selected = {type:'text', id:t.id};
+    renderStickers();
+  }
+}
+function onStickerDblClick(e){
+  if(boardRole==='viewer') return;
+  e.preventDefault(); e.stopPropagation();
+  const id = e.currentTarget.dataset.id;
+  const t = texts.find(x=>x.id===id);
+  if(!t) return;
+  selected = {type:'text', id:t.id};
+  renderStickers();
+  openTextFormat(e.clientX+10, e.clientY+10);
+}
+
+/* формат */
+function openTextFormat(x,y){
+  textFormat.classList.add('open');
+  textFormat.style.left = Math.min(x, window.innerWidth-270)+'px';
+  textFormat.style.top = Math.min(y, window.innerHeight-320)+'px';
+  updateFormatButtons();
+}
+function updateFormatButtons(){
+  if(!selected || selected.type!=='text') return;
+  const t = texts.find(x=>x.id===selected.id);
+  if(!t) return;
+  const h = t.html||'';
+  const map={bold:'<b>',italic:'<i>',sup:'<sup>',sub:'<sub>',hl:'background:#ffff00',over:'overline',u1:'<u>',u2:'underline double'};
+  textFormat.querySelectorAll('.tf-btn').forEach(btn=>{
+    const f=btn.dataset.fmt;
+    if(!map[f]) return;
+    btn.classList.toggle('active', h.includes(map[f]));
+  });
+}
+function applyFormatToSelected(fmt){
+  if(!selected || selected.type!=='text') return;
+  const t = texts.find(x=>x.id===selected.id);
+  if(!t) return;
+  const cur = t.html || '';
+  const wrap = {
+    bold:['<b>','</b>'], italic:['<i>','</i>'], sup:['<sup>','</sup>'], sub:['<sub>','</sub>'],
     hl:['<span style="background:#ffff00">','</span>'],
     over:['<span style="text-decoration:overline">','</span>'],
     u1:['<u>','</u>'],
     u2:['<span style="text-decoration:underline double">','</span>']
-  };
-  if(!map[fmt]) return;
-  const [open, close] = map[fmt];
-  const cur = t.html || '';
+  }[fmt];
+  if(!wrap) return;
+  const [open,close] = wrap;
   if(cur.includes(open) && cur.includes(close)){
-    // снимаем — убираем первое вхождение
-    t.html = cur.replace(open, '').replace(close, '');
+    t.html = cur.replace(open,'').replace(close,'');
   } else {
     t.html = open + cur + close;
   }
-  if(editingText === t.id){
-    textInput.value = t.html;
-  }
+  renderStickers();
+  saveBoard();
+  updateFormatButtons();
 }
-
-/* рисование текста на canvas */
-function drawTextObj(t){
-  const temp = document.createElement('div');
-  temp.style.cssText = `
-    position:absolute;left:-9999px;top:-9999px;
-    font-family:'Segoe UI',system-ui,sans-serif;
-    font-size:${t.fontSize||20}px;
-    color:${t.color||'#000'};
-    line-height:1.3;white-space:pre-wrap;word-break:break-word;
-    max-width:600px;
-  `;
-  temp.innerHTML = t.html || '';
-  document.body.appendChild(temp);
-  const w = Math.max(30, temp.offsetWidth);
-  const h = Math.max(24, temp.offsetHeight);
-  document.body.removeChild(temp);
-  t._w = w; t._h = h;
-  // рендерим через img (canvas поддерживает рендер html только через svg foreignObject)
-  // проще: разбираем базовый случай без сложного html — рисуем как есть через отрисованный html в svg
-  const svg = `
-    <svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}">
-      <foreignObject width="100%" height="100%">
-        <div xmlns="http://www.w3.org/1999/xhtml" style="
-          font-family:'Segoe UI',system-ui,sans-serif;
-          font-size:${t.fontSize||20}px;
-          color:${t.color||'#000'};
-          line-height:1.3;white-space:pre-wrap;word-break:break-word;
-          padding:0;margin:0;
-        ">${t.html}</div>
-      </foreignObject>
-    </svg>`;
-  const blob = new Blob([svg], {type:'image/svg+xml'});
-  const url = URL.createObjectURL(blob);
-  const img = new Image();
-  img.onload = ()=>{
-    ctx.drawImage(img, t.x, t.y, w, h);
-    URL.revokeObjectURL(url);
+textFormat.querySelectorAll('.tf-btn').forEach(btn=>{
+  btn.onclick=(e)=>{
+    e.stopPropagation();
+    const fmt = btn.dataset.fmt;
+    if(fmt==='close'){ textFormat.classList.remove('open'); return; }
+    if(!selected || selected.type!=='text'){ return; }
+    const t = texts.find(x=>x.id===selected.id);
+    if(!t) return;
+    if(fmt==='del'){
+      const idx=texts.indexOf(t);
+      if(idx>=0) texts.splice(idx,1);
+      selected=null;
+      textFormat.classList.remove('open');
+      renderStickers(); saveBoard();
+      return;
+    }
+    if(fmt==='edit'){
+      startEditing(t.id);
+      textFormat.classList.remove('open');
+      return;
+    }
+    applyFormatToSelected(fmt);
   };
-  img.src = url;
-}
+});
+document.addEventListener('click',e=>{
+  if(!textFormat.contains(e.target)) textFormat.classList.remove('open');
+});
 
 /* ============ РИСОВАНИЕ ============ */
 function startDraw(e){
   if(boardRole==='viewer') return;
   if(spaceDown||panning) return;
+  if(e.button!==0) return;
 
   if(tool==='text'){
-    // если открыт редактор — закрываем его
-    if(textInput.style.display==='block'){
-      closeTextEditor();
-      return;
-    }
-    const p0 = toCanvas(e);
-    // проверка — кликнули по существующему тексту (редактировать)
-    const hitTxt = hitText(p0.x, p0.y);
-    if(hitTxt){
-      openTextEditor(hitTxt.x, hitTxt.y, hitTxt.id);
-    } else {
-      openTextEditor(p0.x, p0.y);
-    }
+    if(editingId){ closeEditor(true); return; }
+    const p0=toCanvas(e);
+    createTextAt(p0.x, p0.y);
     return;
   }
 
   if(tool==='sel'){
     const p0=toCanvas(e);
-    const hitTxt = hitText(p0.x, p0.y);
-    if(hitTxt && e.button===0){
-      e.preventDefault(); e.stopPropagation();
-      selected = {type:'text', id:hitTxt.id, x:hitTxt.x, y:hitTxt.y, w:hitTxt._w||100, h:hitTxt._h||30};
-      textDrag = hitTxt;
-      textDragOffset = {x:p0.x-hitTxt.x, y:p0.y-hitTxt.y};
-      redrawAll();
-      return;
-    }
     const hit=hitPhoto(p0.x,p0.y);
-    if(hit && e.button===0){
+    if(hit){
       e.preventDefault(); e.stopPropagation();
-      selected={type:'photo', p:hit.p, x:hit.p.x, y:hit.p.y, w:hit.p.w, h:hit.p.h};
+      selected={type:'photo', p:hit.p};
       dragPhoto=hit.p;
       dragOffset={x:p0.x-hit.p.x, y:p0.y-hit.p.y};
-      redrawAll();
-      return;
+      renderStickers();
+    } else {
+      selected=null;
+      renderStickers();
     }
-    selected=null;
-    redrawAll();
     return;
   }
 
@@ -739,18 +805,18 @@ function startDraw(e){
   }
 }
 function moveDraw(e){
-  if(textDrag && textDragOffset){
+  if(dragSticker && dragStickerOffset){
     const p0=toCanvas(e);
-    textDrag.x = p0.x - textDragOffset.x;
-    textDrag.y = p0.y - textDragOffset.y;
-    redrawAll();
+    dragSticker.x = p0.x - dragStickerOffset.x;
+    dragSticker.y = p0.y - dragStickerOffset.y;
+    renderStickers();
     return;
   }
   if(dragPhoto&&dragOffset){
     const p0=toCanvas(e);
     dragPhoto.x=p0.x-dragOffset.x;
     dragPhoto.y=p0.y-dragOffset.y;
-    redrawAll();
+    redrawCanvas();
     return;
   }
   if(resizing){
@@ -758,7 +824,7 @@ function moveDraw(e){
     const dx=p0.x-resizing.startX, dy=p0.y-resizing.startY;
     resizing.p.w=Math.max(30,resizing.startW+dx);
     resizing.p.h=Math.max(30,resizing.startH+dy);
-    redrawAll();
+    redrawCanvas();
     return;
   }
   if(!drawing||boardRole==='viewer') return;
@@ -781,7 +847,7 @@ function moveDraw(e){
   }
 }
 function endDraw(e){
-  if(textDrag){textDrag=null;textDragOffset=null;saveBoard();return;}
+  if(dragSticker){dragSticker=null;dragStickerOffset=null;saveBoard();return;}
   if(dragPhoto){dragPhoto=null;dragOffset=null;saveBoard();return;}
   if(resizing){resizing=null;saveBoard();return;}
   if(!drawing) return;
@@ -798,33 +864,6 @@ cv.addEventListener('touchstart',startDraw,{passive:false});
 cv.addEventListener('touchmove',moveDraw,{passive:false});
 cv.addEventListener('touchend',endDraw);
 
-/* двойной клик по тексту — открыть форматирование */
-cv.addEventListener('dblclick',e=>{
-  if(boardRole==='viewer') return;
-  const p0=toCanvas(e);
-  const hitTxt = hitText(p0.x, p0.y);
-  if(hitTxt){
-    e.preventDefault();
-    selected = {type:'text', id:hitTxt.id, x:hitTxt.x, y:hitTxt.y, w:hitTxt._w||100, h:hitTxt._h||30};
-    const r = cv.getBoundingClientRect();
-    const sc = toScreen(hitTxt.x, hitTxt.y);
-    openTextFormat(sc.x+20, sc.y);
-    // также открываем редактор по двойному клику, но не обязательно
-    // (пользователь может жать кнопки форматирования)
-    redrawAll();
-  }
-});
-
-/* хит-тест по тексту */
-function hitText(x,y){
-  for(let i=texts.length-1;i>=0;i--){
-    const t=texts[i];
-    const w=t._w||100, h=t._h||30;
-    if(x>=t.x && x<=t.x+w && y>=t.y && y<=t.y+h) return t;
-  }
-  return null;
-}
-
 /* ============ ФОТО ============ */
 function hitPhoto(x,y){
   for(let i=photos.length-1;i>=0;i--){
@@ -833,15 +872,9 @@ function hitPhoto(x,y){
   }
   return null;
 }
-function redrawAll(){
+function redrawCanvas(){
   ctx.clearRect(0,0,W,H);
   photos.forEach(p=>ctx.drawImage(p.img,p.x,p.y,p.w,p.h));
-  // сначала текст (рисуем через svg — асинхронно, но при следующем рендере уже есть картинки)
-  texts.forEach(t=>{
-    if(editingText===t.id) return; // пока редактируется — не рисуем, чтобы не дублировать
-    drawTextObj(t);
-  });
-  // выделение
   if(selected && selected.type==='photo'){
     const p = photos.find(x=>x===selected.p);
     if(p){
@@ -861,28 +894,10 @@ function redrawAll(){
       ctx.restore();
     }
   }
-  if(selected && selected.type==='text'){
-    const t = texts.find(x=>x.id===selected.id);
-    if(t){
-      ctx.save();
-      ctx.strokeStyle='#0cd4b6';
-      ctx.lineWidth=2/view.scale;
-      ctx.setLineDash([8/view.scale,5/view.scale]);
-      ctx.strokeRect(t.x,t.y,t._w||100,t._h||30);
-      ctx.restore();
-    }
-  }
 }
-/* перерисовка после загрузки SVG-текста */
-setInterval(()=>{
-  // легкий «пульс» чтобы SVG-текст гарантированно отрисовался
-  // но не мешаем, если ничего не редактируется — перерисовка только если есть текст
-  // (не будем, чтобы не было мерцания)
-}, 9999);
-
 cv.addEventListener('mousedown',e=>{
   if(!selected || selected.type!=='photo' || boardRole==='viewer') return;
-  if(tool!=='sel') return;
+  if(tool!=='sel' || e.button!==0) return;
   const p = photos.find(x=>x===selected.p);
   if(!p) return;
   const rect=cv.getBoundingClientRect();
@@ -902,7 +917,7 @@ window.addEventListener('mousemove',e=>{
     const p0=toCanvas(e);
     resizing.p.w=Math.max(30, resizing.startW + (p0.x-resizing.startX));
     resizing.p.h=Math.max(30, resizing.startH + (p0.y-resizing.startY));
-    redrawAll();
+    redrawCanvas();
   }
 });
 window.addEventListener('mouseup',()=>{
@@ -918,7 +933,7 @@ cv.addEventListener('contextmenu',e=>{
     e.preventDefault();
     photos.splice(hit.index,1);
     if(selected && selected.type==='photo' && selected.p===hit.p) selected=null;
-    redrawAll(); saveBoard();
+    redrawCanvas(); saveBoard();
     return;
   }
   const hitTxt=hitText(p0.x,p0.y);
@@ -927,22 +942,65 @@ cv.addEventListener('contextmenu',e=>{
     const idx=texts.indexOf(hitTxt);
     if(idx>=0) texts.splice(idx,1);
     if(selected && selected.type==='text' && selected.id===hitTxt.id) selected=null;
-    redrawAll(); saveBoard();
+    renderStickers(); saveBoard();
   }
 });
 
 cv.addEventListener('wheel',e=>{
-  if(!e.ctrlKey || !selected || boardRole==='viewer') return;
-  if(selected.type==='photo'){
-    const p = photos.find(x=>x===selected.p);
-    if(p){
-      e.preventDefault(); e.stopPropagation();
-      const k=e.deltaY<0?1.1:0.9;
-      p.w*=k; p.h*=k;
-      redrawAll(); saveBoard();
-    }
+  if(!e.ctrlKey || !selected || selected.type!=='photo' || boardRole==='viewer') return;
+  const p = photos.find(x=>x===selected.p);
+  if(p){
+    e.preventDefault(); e.stopPropagation();
+    const k=e.deltaY<0?1.1:0.9;
+    p.w*=k; p.h*=k;
+    redrawCanvas(); saveBoard();
   }
 },{passive:false});
+
+/* хит по тексту на canvas (для правого клика) */
+function hitText(x,y){
+  for(let i=texts.length-1;i>=0;i--){
+    const t=texts[i];
+    const el = textLayer.querySelector(`[data-id="${t.id}"]`);
+    if(el){
+      const w = el.offsetWidth, h = el.offsetHeight;
+      if(x>=t.x && x<=t.x+w && y>=t.y && y<=t.y+h) return t;
+    }
+  }
+  return null;
+}
+
+/* ============ КНОПКА ФОТО (скрепка) ============ */
+document.getElementById('tPhoto').onclick=()=>{
+  if(boardRole==='viewer') return;
+  // Показываем окошко с подсказкой
+  const r = document.getElementById('tPhoto').getBoundingClientRect();
+  photoHint.classList.add('show');
+  photoHint.style.left = (r.right+10)+'px';
+  photoHint.style.top = Math.min(r.top, window.innerHeight-160)+'px';
+  // И открываем выбор файла
+  const inp = document.createElement('input');
+  inp.type='file'; inp.accept='image/*'; inp.multiple=true;
+  inp.onchange=()=>{
+    if(inp.files && inp.files.length){
+      const rect=wrap.getBoundingClientRect();
+      const cx = (rect.width/2 - view.x)/view.scale;
+      const cy = (rect.height/2 - view.y)/view.scale;
+      for(const f of inp.files){
+        if(f.type.startsWith('image/')){
+          const rd=new FileReader();
+          rd.onload=()=>addImageFromSrc(rd.result, cx, cy);
+          rd.readAsDataURL(f);
+        }
+      }
+    }
+  };
+  inp.click();
+  setTimeout(()=>photoHint.classList.remove('show'), 3500);
+};
+document.addEventListener('click',e=>{
+  if(!photoHint.contains(e.target) && e.target.id!=='tPhoto') photoHint.classList.remove('show');
+});
 
 /* ============ ДОБАВЛЕНИЕ ФОТО ============ */
 function addImageFromSrc(src, dropX, dropY){
@@ -960,12 +1018,13 @@ function addImageFromSrc(src, dropX, dropY){
     }
     const ph={img,x:wx,y:wy,w,h};
     photos.push(ph);
-    selected={type:'photo', p:ph, x:wx, y:wy, w, h};
+    selected={type:'photo', p:ph};
     tool='sel';
     document.querySelectorAll('.tb').forEach(b=>b.classList.remove('on'));
     document.getElementById('tCursor').classList.add('on');
     wrap.className='cvwrap sel';
-    redrawAll();
+    redrawCanvas();
+    renderStickers();
     saveBoard();
   };
   img.src=src;
@@ -997,8 +1056,7 @@ wrap.addEventListener('drop',e=>{
 window.addEventListener('paste',e=>{
   if(boardRole==='viewer') return;
   if(!ov.classList.contains('hide')) return;
-  // если фокус в текстовом поле — не перехватываем
-  if(document.activeElement===textInput) return;
+  if(document.activeElement===textEditor) return;
   const items=e.clipboardData?.items;
   if(!items) return;
   for(const it of items){
@@ -1018,7 +1076,7 @@ window.addEventListener('paste',e=>{
 const tbMap={tPen:'pen',tText:'text',tCursor:'sel',tLine:'line',tRect:'rect',tCircle:'circle',tEra:'eraser'};
 Object.keys(tbMap).forEach(id=>{
   document.getElementById(id).onclick=()=>{
-    if(textInput.style.display==='block') closeTextEditor();
+    if(editingId) closeEditor(true);
     tool=tbMap[id];
     document.querySelectorAll('.tb').forEach(b=>b.classList.remove('on'));
     document.getElementById(id).classList.add('on');
@@ -1027,7 +1085,11 @@ Object.keys(tbMap).forEach(id=>{
 });
 document.getElementById('tClr').onclick=()=>{
   if(boardRole==='viewer') return;
-  if(confirm('Очистить доску?')){ctx.clearRect(0,0,W,H);photos=[];texts=[];selected=null;saveBoard();}
+  if(confirm('Очистить доску?')){
+    ctx.clearRect(0,0,W,H);
+    photos=[]; texts=[]; selected=null;
+    redrawCanvas(); renderStickers(); saveBoard();
+  }
 };
 document.getElementById('sz').oninput=e=>{size=+e.target.value;};
 
@@ -1099,30 +1161,10 @@ const KP='gsdraw_';
 function saveBoard(){
   if(!boardId) return;
   try{
-    // для текста сериализуем html
-    const textsData = texts.map(t=>({
-      id:t.id, x:t.x, y:t.y, html:t.html, color:t.color, fontSize:t.fontSize
-    }));
-    // рисунок без текста (текст восстановим отдельно)
-    // проще: сохраняем рисунок как PNG — но там уже текст. Чтобы не дублировать,
-    // сохраняем только фото + текст, а рисунок как есть.
-    // Текст на canvas уже отрисован — при загрузке он будет как PNG,
-    // и мы дополнительно восстановим texts для редактирования.
-    // Простое решение: при сохранении временно скрываем текст, снимаем PNG, возвращаем.
-    const savedTexts = texts.slice();
-    // рисуем рисунок без текста: временный canvas
-    const tmp = document.createElement('canvas');
-    tmp.width=W; tmp.height=H;
-    const tctx = tmp.getContext('2d');
-    // копируем всё, кроме текста — но у нас текст на основном ctx
-    // проще: сохраняем как есть (PNG с текстом), а texts отдельно для редактирования.
-    // При загрузке нарисуем PNG, а texts используем для хит-теста и перерисовки.
-    // Дублирования не будет, т.к. при редактировании текста мы его перерисуем.
     const drawingData=cv.toDataURL('image/png');
     const photosData=photos.map(p=>({src:p.img.src,x:p.x,y:p.y,w:p.w,h:p.h}));
-    localStorage.setItem(KP+boardId,JSON.stringify({
-      drawing:drawingData, photos:photosData, texts:textsData, grid
-    }));
+    const textsData=texts.map(t=>({id:t.id,x:t.x,y:t.y,html:t.html,color:t.color,fontSize:t.fontSize}));
+    localStorage.setItem(KP+boardId,JSON.stringify({drawing:drawingData,photos:photosData,texts:textsData,grid}));
     localStorage.setItem('gsdraw_tick_'+boardId,Date.now());
   }catch(e){console.warn('save',e)}
 }
@@ -1146,15 +1188,9 @@ function loadBoard(){
           photos.push({img:im,x:pd.x,y:pd.y,w:pd.w,h:pd.h});
         });
         (d.texts||[]).forEach(td=>{
-          // восстанавливаем и перерисовываем
-          texts.push({
-            id:td.id, x:td.x, y:td.y, html:td.html, color:td.color, fontSize:td.fontSize
-          });
+          texts.push({id:td.id,x:td.x,y:td.y,html:td.html,color:td.color,fontSize:td.fontSize});
         });
-        // перерисовываем текст поверх
-        setTimeout(()=>{
-          texts.forEach(t=>drawTextObj(t));
-        },50);
+        renderStickers();
       };
       img.src=d.drawing;
     }
@@ -1211,6 +1247,7 @@ document.getElementById('create').onclick=()=>{
   showCodes(codes);
   ctx.clearRect(0,0,W,H);
   photos=[];texts=[];selected=null;
+  renderStickers();
   grid='grid';updateWrapBg();gridBtns();
   setBoardRole('organizer');
   tool='pen';
@@ -1251,9 +1288,8 @@ document.getElementById('join').onclick=()=>{
 
 /* ============ ГОРЯЧИЕ КЛАВИШИ ============ */
 window.addEventListener('keydown',e=>{
-  // если фокус в текстовом поле — не перехватываем
-  if(document.activeElement===textInput){
-    if(e.key==='Escape'){ closeTextEditor(false); }
+  if(document.activeElement===textEditor){
+    if(e.key==='Escape'){ e.preventDefault(); closeEditor(false); }
     return;
   }
   if(!ov.classList.contains('hide')) return;
@@ -1268,8 +1304,6 @@ window.addEventListener('keydown',e=>{
   if(k==='c') document.getElementById('tCircle').click();
   if(k==='e') document.getElementById('tEra').click();
   if(k==='0') document.getElementById('bReset').click();
-  if(k==='+') setScale(view.scale*1.15);
-  if(k==='-') setScale(view.scale/1.15);
   if(k==='1') document.getElementById('gGrid').click();
   if(k==='2') document.getElementById('gLines').click();
   if(k==='3') document.getElementById('gNone').click();
@@ -1277,26 +1311,17 @@ window.addEventListener('keydown',e=>{
     if(selected && boardRole!=='viewer'){
       if(selected.type==='photo'){
         const p=photos.find(x=>x===selected.p);
-        if(p){ photos.splice(photos.indexOf(p),1); selected=null; redrawAll(); saveBoard(); }
+        if(p){ photos.splice(photos.indexOf(p),1); selected=null; redrawCanvas(); saveBoard(); }
       } else if(selected.type==='text'){
         const t=texts.find(x=>x.id===selected.id);
-        if(t){ texts.splice(texts.indexOf(t),1); selected=null; redrawAll(); saveBoard(); }
+        if(t){ texts.splice(texts.indexOf(t),1); selected=null; renderStickers(); saveBoard(); }
       }
     }
   }
 });
 window.addEventListener('keyup',e=>{if(e.key===' ')spaceDown=false;});
 
-/* закрытие редактора текста при клике вне */
-document.addEventListener('mousedown',e=>{
-  if(textInput.style.display==='block'){
-    if(e.target!==textInput && !textFormat.contains(e.target)){
-      closeTextEditor();
-    }
-  }
-});
-
-/* старт */
+/* ============ СТАРТ ============ */
 inputs[0].focus();
 })();
 </script>
