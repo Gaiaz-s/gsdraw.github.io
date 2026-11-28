@@ -102,10 +102,9 @@ main{flex:1;display:flex;overflow:hidden;position:relative}
 .sz-label{font-size:.55rem;color:#9fd9d0;letter-spacing:1px;text-transform:uppercase}
 input[type=range]{width:44px;accent-color:#0cd4b6;flex-shrink:0}
 
-/* ====== РАБОЧАЯ ЗОНА ====== */
 .cvwrap{flex:1;position:relative;overflow:hidden;cursor:grab;background-color:#fff}
 .cvwrap.dragging{cursor:grabbing}
-#cv{position:absolute;left:0;top:0;transform-origin:0 0;will-change:transform;touch-action:none}
+#cv{position:absolute;left:0;top:0;transform-origin:0 0;will-change:transform;touch-action:none;z-index:1}
 .cvwrap.pen #cv{cursor:crosshair}
 .cvwrap.era #cv{cursor:cell}
 .cvwrap.sel #cv{cursor:default}
@@ -118,33 +117,40 @@ input[type=range]{width:44px;accent-color:#0cd4b6;flex-shrink:0}
 }
 .text-sticker{
   position:absolute;pointer-events:auto;padding:2px 4px;
-  font-family:'Segoe UI',system-ui,sans-serif;line-height:1.3;
-  white-space:pre-wrap;word-break:break-word;min-width:20px;min-height:20px;
+  font-family:'Segoe UI',system-ui,sans-serif;
+  line-height:1.3;
+  /* ВАЖНО: фиксированный word-wrap через width, а не max-width */
+  white-space:pre-wrap;
+  overflow-wrap:break-word;
+  word-wrap:break-word;
+  hyphens:none;
+  min-height:20px;
   border:1px dashed transparent;border-radius:3px;cursor:default;user-select:none;
 }
 .cvwrap.sel .text-sticker{cursor:move}
-.text-sticker.selected{border-color:#0cd4b6;box-shadow:0 0 0 1px #0cd4b6;background:rgba(12,212,182,.08)}
+.text-sticker.selected{border-color:#0cd4b6;box-shadow:0 0 0 1px #0cd4b6}
 
-/* ====== РЕДАКТОР ТЕКСТА ====== */
 #textEditor{
-  position:absolute;z-index:40;display:none;
-  background:#fff;
-  border:2px solid #0cd4b6;border-radius:6px;
-  padding:4px 8px;
-  min-width:120px;min-height:36px;
-  outline:none;
+  position:absolute;z-index:50;display:none;
+  background:transparent;
+  border:2px dashed #0cd4b6;border-radius:4px;
+  padding:4px 6px;
   font-family:'Segoe UI',system-ui,sans-serif;
+  font-size:24px;
   line-height:1.3;
-  box-shadow:0 6px 24px rgba(0,255,200,.5);
+  color:#000;
+  box-shadow:0 0 20px rgba(0,255,200,.3);
+  outline:none;
   transform-origin:0 0;
-  white-space:pre-wrap;word-break:break-word;
-}
-#textEditor:empty::before{
-  content:attr(data-placeholder);
-  color:#aaa;pointer-events:none;
+  white-space:pre-wrap;
+  overflow-wrap:break-word;
+  word-wrap:break-word;
+  hyphens:none;
+  resize:none;
+  overflow:hidden;
+  min-height:32px;
 }
 
-/* ====== ПАНЕЛЬ ФОРМАТИРОВАНИЯ ====== */
 #textFormat{
   position:fixed;display:none;z-index:200;
   background:linear-gradient(145deg,#0b2a33,#123b40);
@@ -268,6 +274,13 @@ input[type=range]{width:44px;accent-color:#0cd4b6;flex-shrink:0}
   box-shadow:0 8px 22px rgba(0,255,200,.25);
 }
 .btn:hover{transform:translateY(-1px);box-shadow:0 12px 28px rgba(0,255,200,.45)}
+/* Синяя кнопка Создать */
+.btn-create{
+  background:linear-gradient(135deg,#1e6091,#2a9d8f) !important;
+  border:1px solid #7fffd4;
+  box-shadow:0 8px 22px rgba(30,96,145,.4);
+}
+.btn-create:hover{box-shadow:0 12px 28px rgba(30,96,145,.6)}
 .btn.alt{background:linear-gradient(135deg,#0a5e7c,#0a8f7a)}
 .sep{display:flex;align-items:center;gap:10px;color:#5d9b91;font-size:.7rem;margin:7px 0}
 .sep::before,.sep::after{content:'';flex:1;height:1px;background:rgba(0,255,200,.25)}
@@ -316,7 +329,10 @@ input[type=range]{width:44px;accent-color:#0cd4b6;flex-shrink:0}
 
 <main>
   <div class="tools">
-    <button class="tb on" id="tPen" title="Кисть (B) · стилус с давлением">
+    <button class="tb on" id="tCursor" title="Курсор — таскать и масштабировать (V)">
+      <svg viewBox="0 0 24 24"><path d="M5 3l14 8-6 2-2 6L5 3z"/></svg>
+    </button>
+    <button class="tb" id="tPen" title="Кисть (B)">
       <svg viewBox="0 0 24 24"><path d="M4 20l4-1L20 7a2 2 0 0 0-3-3L5 16l-1 4z"/></svg>
     </button>
     <button class="tb" id="tText" title="Текст (T) — клик на доске, чтобы написать">
@@ -324,9 +340,6 @@ input[type=range]{width:44px;accent-color:#0cd4b6;flex-shrink:0}
     </button>
     <button class="tb" id="tPhoto" data-tip="Фото: Ctrl+V или перетащи файл">
       <svg viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
-    </button>
-    <button class="tb" id="tCursor" title="Курсор — таскать и масштабировать (V)">
-      <svg viewBox="0 0 24 24"><path d="M5 3l14 8-6 2-2 6L5 3z"/></svg>
     </button>
     <button class="tb" id="tLine" title="Линия (L)">
       <svg viewBox="0 0 24 24"><line x1="4" y1="20" x2="20" y2="4"/></svg>
@@ -351,16 +364,16 @@ input[type=range]{width:44px;accent-color:#0cd4b6;flex-shrink:0}
   </div>
 
   <div class="cvwrap" id="wrap">
-    <canvas id="cv" width="4000" height="3000"></canvas>
+    <canvas id="cv" width="6000" height="4500"></canvas>
     <div id="textLayer"></div>
-    <div id="textEditor" contenteditable="true" data-placeholder="Начни печатать..."></div>
+    <textarea id="textEditor" placeholder="Печатай здесь..."></textarea>
     <div class="zoombar">
       <button id="zOut" title="−">−</button>
       <span id="zVal">100%</span>
       <button id="zIn" title="+">+</button>
     </div>
     <div class="hint" id="hint">
-      <kbd>B</kbd>кисть <kbd>T</kbd>текст <kbd>V</kbd>курсор · стилус поддерживается · фото: <kbd>Ctrl+V</kbd> или 📎
+      <kbd>V</kbd>курсор <kbd>B</kbd>кисть <kbd>T</kbd>текст · стилус работает · фото: <kbd>Ctrl+V</kbd> или 📎
     </div>
   </div>
 </main>
@@ -386,6 +399,10 @@ input[type=range]{width:44px;accent-color:#0cd4b6;flex-shrink:0}
   <button class="tf-btn" data-fmt="over">Линия над</button>
   <button class="tf-btn" data-fmt="u1"><u>Подчёрк 1</u></button>
   <button class="tf-btn" data-fmt="u2"><u style="text-decoration:underline double">Подчёрк 2</u></button>
+  <div class="tf-sep"></div>
+  <div class="tf-label">РАЗМЕР ТЕКСТА</div>
+  <button class="tf-btn" data-fmt="smaller" style="grid-column:span 2">− Меньше</button>
+  <button class="tf-btn" data-fmt="bigger" style="grid-column:span 2">+ Больше</button>
   <div class="tf-sep"></div>
   <div class="tf-actions">
     <button class="tf-btn" data-fmt="done" style="background:rgba(12,212,182,.25)">✓ Готово</button>
@@ -416,6 +433,12 @@ input[type=range]{width:44px;accent-color:#0cd4b6;flex-shrink:0}
       </ol>
     </div>
 
+    <!-- СИНЯЯ кнопка Создать -->
+    <button class="btn btn-create" id="create">+ Создать новую доску</button>
+
+    <div class="sep">или войти по коду</div>
+
+    <!-- ВЫБОР РОЛИ ЗДЕСЬ, вместе с вводом кода -->
     <div class="roles">
       <button class="role on" data-r="organizer">ОРГАНИЗАТОР</button>
       <button class="role" data-r="viewer">ЗРИТЕЛЬ</button>
@@ -430,8 +453,6 @@ input[type=range]{width:44px;accent-color:#0cd4b6;flex-shrink:0}
       <input maxlength="1" inputmode="numeric"><input maxlength="1" inputmode="numeric">
     </div>
     <button class="btn" id="join">→ Войти по коду</button>
-    <div class="sep">или</div>
-    <button class="btn alt" id="create">+ Создать новую доску</button>
     <div class="note">После закрытия вкладки код работает — если не чистили кэш и открываете в том же браузере.</div>
   </div>
 </div>
@@ -451,11 +472,10 @@ const zVal=document.getElementById('zVal'), hint=document.getElementById('hint')
 const roleWarn=document.getElementById('roleWarn');
 const W=cv.width, H=cv.height;
 
-/* ОГРАНИЧЕНИЯ ЗУМА */
-const MIN_SCALE = 0.3;
+const MIN_SCALE = 0.2;
 const MAX_SCALE = 2.0;
 
-let tool='pen', color='#0e7c6b', size=6;
+let tool='sel', color='#0e7c6b', size=6;
 let drawing=false, snapshot=null, startPt=null;
 let boardId=null, boardRole='viewer';
 let grid='grid';
@@ -485,32 +505,27 @@ function updateWrapBg(){
 }
 updateWrapBg();
 
-/* ============ ЗУМ / ПАНОРАМА С ОГРАНИЧЕНИЯМИ ============ */
+/* ============ ЗУМ / ПАНОРАМА ============ */
 function clampView(){
   const rect = wrap.getBoundingClientRect();
   const s = view.scale;
   const w = W * s;
   const h = H * s;
-  // Если холст меньше видимой области — центрируем и запрещаем двигать
   if(w <= rect.width){
     view.x = (rect.width - w) / 2;
   } else {
-    // нельзя выйти за границы
     const minX = rect.width - w;
-    const maxX = 0;
     if(view.x < minX) view.x = minX;
-    if(view.x > maxX) view.x = maxX;
+    if(view.x > 0) view.x = 0;
   }
   if(h <= rect.height){
     view.y = (rect.height - h) / 2;
   } else {
     const minY = rect.height - h;
-    const maxY = 0;
     if(view.y < minY) view.y = minY;
-    if(view.y > maxY) view.y = maxY;
+    if(view.y > 0) view.y = 0;
   }
 }
-
 function applyView(){
   clampView();
   cv.style.transform=`translate(${view.x}px,${view.y}px) scale(${view.scale})`;
@@ -520,9 +535,7 @@ function applyView(){
   syncEditorPos();
   positionTextFormat();
 }
-
 function setScale(s,cx,cy){
-  // ОГРАНИЧЕНИЕ ЗУМА
   const ns = Math.min(MAX_SCALE, Math.max(MIN_SCALE, s));
   if(ns === view.scale) return;
   const rect=wrap.getBoundingClientRect();
@@ -532,31 +545,42 @@ function setScale(s,cx,cy){
   view.x=px-wx*ns; view.y=py-wy*ns;
   applyView();
 }
-
 document.getElementById('zIn').onclick=()=>setScale(view.scale*1.2);
 document.getElementById('zOut').onclick=()=>setScale(view.scale/1.2);
-
 document.getElementById('bReset').onclick=()=>{
   const rect=wrap.getBoundingClientRect();
-  const s=Math.min(rect.width/W,rect.height/H)*0.98;
-  view.scale=Math.max(MIN_SCALE,Math.min(MAX_SCALE,s));
-  view.x=(rect.width-W*view.scale)/2;
-  view.y=(rect.height-H*view.scale)/2;
+  const targetW = 1800;
+  const s = Math.min(rect.width / targetW, 1.0);
+  view.scale = Math.max(MIN_SCALE, Math.min(MAX_SCALE, s));
+  view.x = 40;
+  view.y = 40;
   applyView();
 };
-
 wrap.addEventListener('wheel',e=>{
+  if(e.ctrlKey) return;
   e.preventDefault();
   setScale(view.scale*(e.deltaY<0?1.1:0.9),e.clientX,e.clientY);
 },{passive:false});
 
 wrap.addEventListener('mousedown',e=>{
-  if(e.button===1 || (e.button===0 && spaceDown)){
-    e.preventDefault();
-    panning=true; wrap.classList.add('dragging');
-    panStart={x:e.clientX-view.x,y:e.clientY-view.y};
+  if(e.button===1 || (e.button===0 && spaceDown) || (e.button===0 && tool==='sel' && !isOnInteractive(e))){
+    if(tool==='sel' && !isOnInteractive(e) && e.button===0){
+      e.preventDefault();
+      panning=true; wrap.classList.add('dragging');
+      panStart={x:e.clientX-view.x,y:e.clientY-view.y};
+      return;
+    }
+    if(e.button===1 || spaceDown){
+      e.preventDefault();
+      panning=true; wrap.classList.add('dragging');
+      panStart={x:e.clientX-view.x,y:e.clientY-view.y};
+    }
   }
 });
+function isOnInteractive(e){
+  const t=e.target;
+  return t.classList && (t.classList.contains('text-sticker'));
+}
 window.addEventListener('mousemove',e=>{
   if(panning&&panStart){
     view.x=e.clientX-panStart.x;
@@ -565,10 +589,7 @@ window.addEventListener('mousemove',e=>{
   }
 });
 window.addEventListener('mouseup',()=>{panning=false;wrap.classList.remove('dragging')});
-
-window.addEventListener('resize',()=>{
-  applyView();
-});
+window.addEventListener('resize',()=>{applyView()});
 
 /* ============ КООРДИНАТЫ ============ */
 function toCanvas(e){
@@ -581,7 +602,7 @@ function toCanvas(e){
 }
 
 /* ============================================================
-   ТЕКСТ — простая и надёжная версия
+   ТЕКСТ — главное: строка, не столб
    ============================================================ */
 function makeId(){return 't'+Date.now()+Math.floor(Math.random()*9999);}
 
@@ -593,25 +614,30 @@ function startTextInput(x, y){
     id: makeId(),
     x: x,
     y: y,
-    html: '',
+    text: '',
     color: color,
-    fontSize: Math.max(20, size * 3),
+    fontSize: 24,
     bold: false, italic: false, sup: false, sub: false,
-    hl: false, over: false, u1: false, u2: false
+    hl: false, over: false, u1: false, u2: false,
+    width: 400  // мировые единицы
   };
   texts.push(t);
   editingTextObj = t;
 
-  // Показываем редактор
+  textEditor.value = '';
   textEditor.style.display='block';
-  textEditor.innerHTML='';
   textEditor.style.color = t.color;
   textEditor.style.fontSize = (t.fontSize * view.scale) + 'px';
   textEditor.style.left = (t.x * view.scale + view.x) + 'px';
   textEditor.style.top = (t.y * view.scale + view.y) + 'px';
-  textEditor.focus();
+  textEditor.style.width = (t.width * view.scale) + 'px';
+  textEditor.style.height = 'auto';
+  textEditor.style.whiteSpace = 'pre-wrap';
+  textEditor.style.wordWrap = 'break-word';
+  textEditor.style.overflowWrap = 'break-word';
 
-  // Показываем панель форматирования
+  setTimeout(()=>{ textEditor.focus(); }, 10);
+
   showTextFormat();
   renderStickers();
 }
@@ -622,6 +648,13 @@ function syncEditorPos(){
   textEditor.style.left = (t.x * view.scale + view.x) + 'px';
   textEditor.style.top = (t.y * view.scale + view.y) + 'px';
   textEditor.style.fontSize = (t.fontSize * view.scale) + 'px';
+  textEditor.style.width = (t.width * view.scale) + 'px';
+  autoResizeTextEditor();
+}
+
+function autoResizeTextEditor(){
+  textEditor.style.height='auto';
+  textEditor.style.height=(textEditor.scrollHeight+4)+'px';
 }
 
 function showTextFormat(){
@@ -634,17 +667,15 @@ function positionTextFormat(){
   if(!editingTextObj || !textFormat.classList.contains('open')) return;
   const t = editingTextObj;
   const wrapRect = wrap.getBoundingClientRect();
-  // позиция поля ввода на экране
   const sx = t.x * view.scale + view.x + wrapRect.left;
   const sy = t.y * view.scale + view.y + wrapRect.top;
   const editorHeight = textEditor.offsetHeight || 40;
   let left = sx;
   let top = sy + editorHeight + 10;
-  // не вылезать за экран
   if(left + 340 > window.innerWidth - 10) left = window.innerWidth - 350;
   if(left < 10) left = 10;
-  if(top + 250 > window.innerHeight - 10){
-    top = sy - 260; // над полем
+  if(top + 320 > window.innerHeight - 10){
+    top = sy - 330;
   }
   if(top < 10) top = 10;
   textFormat.style.left = left + 'px';
@@ -657,47 +688,38 @@ function updateEditorStyle(){
   let style = `color:${t.color};font-size:${t.fontSize*view.scale}px;`;
   style += `font-weight:${t.bold?700:400};`;
   style += `font-style:${t.italic?'italic':'normal'};`;
-  style += `background:${t.hl?'#ffff00':'#fff'};`;
+  style += `background:${t.hl?'#ffff00':'transparent'};`;
   const deco = [];
   if(t.u1) deco.push('underline');
   if(t.u2) deco.push('underline double');
   if(t.over) deco.push('overline');
   style += `text-decoration:${deco.length?deco.join(' '):'none'};`;
-  style += `position:absolute;z-index:40;display:block;
-    border:2px solid #0cd4b6;border-radius:6px;
-    padding:4px 8px;min-width:120px;min-height:36px;
-    outline:none;font-family:'Segoe UI',system-ui,sans-serif;
-    line-height:1.3;box-shadow:0 6px 24px rgba(0,255,200,.5);
-    transform-origin:0 0;white-space:pre-wrap;word-break:break-word;`;
+  style += `position:absolute;z-index:50;display:block;
+    border:2px dashed #0cd4b6;border-radius:4px;
+    padding:4px 6px;min-height:32px;
+    font-family:'Segoe UI',system-ui,sans-serif;
+    line-height:1.3;box-shadow:0 0 20px rgba(0,255,200,.3);
+    transform-origin:0 0;outline:none;
+    white-space:pre-wrap;word-wrap:break-word;overflow-wrap:break-word;hyphens:none;
+    overflow:hidden;resize:none;`;
   textEditor.style.cssText = style;
-  // восстанавливаем позицию
   syncEditorPos();
 }
 
 function finishTextInput(save=true){
   if(!editingTextObj) return;
   const t = editingTextObj;
-  const html = textEditor.innerHTML.trim();
+  const val = textEditor.value;
 
-  if(save && html && html !== '<br>'){
-    // Применяем флаги
-    let h = html;
-    if(t.bold) h = '<b>'+h+'</b>';
-    if(t.italic) h = '<i>'+h+'</i>';
-    if(t.sup) h = '<sup>'+h+'</sup>';
-    if(t.sub) h = '<sub>'+h+'</sub>';
-    if(t.hl) h = '<span style="background:#ffff00">'+h+'</span>';
-    if(t.over) h = '<span style="text-decoration:overline">'+h+'</span>';
-    if(t.u1) h = '<u>'+h+'</u>';
-    if(t.u2) h = '<span style="text-decoration:underline double">'+h+'</span>';
-    t.html = h;
+  if(save && val.trim()){
+    t.text = val;
   } else {
     const idx = texts.indexOf(t);
     if(idx >= 0) texts.splice(idx, 1);
   }
 
   textEditor.style.display='none';
-  textEditor.innerHTML='';
+  textEditor.value='';
   editingTextObj = null;
   textFormat.classList.remove('open');
   renderStickers();
@@ -728,7 +750,7 @@ textFormat.querySelectorAll('.tf-btn').forEach(btn=>{
         if(idx>=0) texts.splice(idx,1);
         editingTextObj = null;
         textEditor.style.display='none';
-        textEditor.innerHTML='';
+        textEditor.value='';
         textFormat.classList.remove('open');
         renderStickers();
         saveBoard();
@@ -736,6 +758,20 @@ textFormat.querySelectorAll('.tf-btn').forEach(btn=>{
       return;
     }
     if(!editingTextObj) return;
+    if(fmt==='bigger'){
+      editingTextObj.fontSize = Math.min(120, editingTextObj.fontSize * 1.2);
+      updateEditorStyle();
+      updateFormatButtons();
+      textEditor.focus();
+      return;
+    }
+    if(fmt==='smaller'){
+      editingTextObj.fontSize = Math.max(10, editingTextObj.fontSize / 1.2);
+      updateEditorStyle();
+      updateFormatButtons();
+      textEditor.focus();
+      return;
+    }
     editingTextObj[fmt] = !editingTextObj[fmt];
     updateEditorStyle();
     updateFormatButtons();
@@ -743,28 +779,26 @@ textFormat.querySelectorAll('.tf-btn').forEach(btn=>{
   };
 });
 
-// клик вне — сохранить
-document.addEventListener('mousedown',e=>{
-  if(editingTextObj &&
-     !textEditor.contains(e.target) &&
-     !textFormat.contains(e.target)){
-    finishTextInput(true);
-  }
-});
-
 textEditor.addEventListener('keydown',e=>{
   if(e.key==='Escape'){ e.preventDefault(); finishTextInput(false); }
+  // Enter = перенос строки (стандартное поведение textarea)
 });
 textEditor.addEventListener('input',()=>{
-  textEditor.style.height = 'auto';
-  textEditor.style.height = (textEditor.scrollHeight) + 'px';
+  autoResizeTextEditor();
   positionTextFormat();
 });
+textEditor.addEventListener('blur',()=>{
+  setTimeout(()=>{
+    if(document.activeElement === textFormat || textFormat.contains(document.activeElement)) return;
+    if(editingTextObj) finishTextInput(true);
+  }, 200);
+});
 
-/* Отрисовка стикеров */
+/* отрисовка стикеров — ГЛАВНОЕ ИСПРАВЛЕНИЕ */
 function renderStickers(){
   textLayer.innerHTML='';
   texts.forEach(t=>{
+    if(!t.text) return;
     const el = document.createElement('div');
     el.className='text-sticker';
     el.dataset.id = t.id;
@@ -772,12 +806,46 @@ function renderStickers(){
     el.style.top = t.y+'px';
     el.style.color = t.color || '#000';
     el.style.fontSize = t.fontSize+'px';
-    el.innerHTML = t.html || '';
+    // ВАЖНО: width в мировых единицах (сохраняется пропорция)
+    el.style.width = (t.width || 400)+'px';
+    el.style.whiteSpace = 'pre-wrap';
+    el.style.overflowWrap = 'break-word';
+    el.style.wordWrap = 'break-word';
+    if(t.bold) el.style.fontWeight='700';
+    if(t.italic) el.style.fontStyle='italic';
+    if(t.hl) el.style.background='#ffff00';
+    const deco=[];
+    if(t.u1) deco.push('underline');
+    if(t.u2) deco.push('underline double');
+    if(t.over) deco.push('overline');
+    if(deco.length) el.style.textDecoration = deco.join(' ');
+
+    let text = escapeHtml(t.text);
+    // Переносы строк → <br>
+    text = text.replace(/\n/g,'<br>');
+    if(t.sup) text = '<sup>'+text+'</sup>';
+    else if(t.sub) text = '<sub>'+text+'</sub>';
+    el.innerHTML = text;
+
     if(selected && selected.type==='text' && selected.id===t.id) el.classList.add('selected');
     el.addEventListener('mousedown', onStickerMouseDown);
     el.addEventListener('dblclick', onStickerDblClick);
+    el.addEventListener('wheel', (ev)=>{
+      if(!ev.ctrlKey) return;
+      ev.preventDefault();
+      ev.stopPropagation();
+      if(boardRole==='viewer') return;
+      const k = ev.deltaY<0 ? 1.1 : 0.9;
+      t.fontSize = Math.max(10, Math.min(150, t.fontSize * k));
+      renderStickers();
+      saveBoard();
+    }, {passive:false});
     textLayer.appendChild(el);
   });
+}
+
+function escapeHtml(s){
+  return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
 }
 
 function onStickerMouseDown(e){
@@ -796,13 +864,12 @@ function onStickerMouseDown(e){
     renderStickers();
   } else if(tool==='text'){
     e.preventDefault(); e.stopPropagation();
-    // редактируем существующий
     finishTextInput(true);
     editingTextObj = t;
+    textEditor.value = t.text || '';
     textEditor.style.display='block';
-    textEditor.innerHTML = t.html || '';
     updateEditorStyle();
-    textEditor.focus();
+    setTimeout(()=>{ textEditor.focus(); textEditor.select(); }, 10);
     showTextFormat();
     renderStickers();
   } else {
@@ -820,21 +887,18 @@ function onStickerDblClick(e){
   document.getElementById('tText').click();
   finishTextInput(true);
   editingTextObj = t;
+  textEditor.value = t.text || '';
   textEditor.style.display='block';
-  textEditor.innerHTML = t.html || '';
   updateEditorStyle();
-  textEditor.focus();
+  setTimeout(()=>{ textEditor.focus(); textEditor.select(); }, 10);
   showTextFormat();
   renderStickers();
 }
 
-/* ============ РИСОВАНИЕ (мышь + стилус с давлением) ============ */
+/* ============ РИСОВАНИЕ ============ */
 let pointerType = 'mouse';
-
 function getPressure(e){
-  // Для стилуса — давление. Для мыши — 0.5 (среднее)
   if(e.pressure && e.pressure > 0 && e.pressure < 1) return e.pressure;
-  if(e.pointerType === 'pen') return 0.5;
   return 0.5;
 }
 
@@ -881,9 +945,8 @@ function startDraw(e){
     } else {
       ctx.globalCompositeOperation='source-over';
       ctx.strokeStyle=color;
-      // Стилус: толщина зависит от давления
       const pressure = pointerType==='pen' ? getPressure(e) : 0.5;
-      ctx.lineWidth = size * (0.5 + pressure); // от 0.5x до 1.5x
+      ctx.lineWidth = size * (0.5 + pressure);
     }
   }
 }
@@ -917,7 +980,6 @@ function moveDraw(e){
 
   if(tool==='pen'||tool==='eraser'){
     if(tool==='pen' && pointerType==='pen'){
-      // Стилус — плавная толщина по давлению
       const pressure = getPressure(e);
       ctx.lineWidth = size * (0.5 + pressure);
     }
@@ -1033,7 +1095,6 @@ cv.addEventListener('wheel',e=>{
   }
 },{passive:false});
 
-/* кнопка-скрепка */
 document.getElementById('tPhoto').onclick=()=>{
   if(boardRole==='viewer') return;
   const r = document.getElementById('tPhoto').getBoundingClientRect();
@@ -1133,7 +1194,7 @@ window.addEventListener('paste',e=>{
 });
 
 /* ============ ИНСТРУМЕНТЫ ============ */
-const tbMap={tPen:'pen',tText:'text',tCursor:'sel',tLine:'line',tRect:'rect',tCircle:'circle',tEra:'eraser'};
+const tbMap={tCursor:'sel',tPen:'pen',tText:'text',tLine:'line',tRect:'rect',tCircle:'circle',tEra:'eraser'};
 Object.keys(tbMap).forEach(id=>{
   document.getElementById(id).onclick=()=>{
     if(editingTextObj) finishTextInput(true);
@@ -1230,7 +1291,8 @@ function saveBoard(){
     const drawingData=cv.toDataURL('image/png');
     const photosData=photos.map(p=>({src:p.img.src,x:p.x,y:p.y,w:p.w,h:p.h}));
     const textsData=texts.map(t=>({
-      id:t.id,x:t.x,y:t.y,html:t.html,color:t.color,fontSize:t.fontSize
+      id:t.id,x:t.x,y:t.y,text:t.text,color:t.color,fontSize:t.fontSize,width:t.width,
+      bold:t.bold,italic:t.italic,sup:t.sup,sub:t.sub,hl:t.hl,over:t.over,u1:t.u1,u2:t.u2
     }));
     localStorage.setItem(KP+boardId,JSON.stringify({drawing:drawingData,photos:photosData,texts:textsData,grid}));
     localStorage.setItem('gsdraw_tick_'+boardId,Date.now());
@@ -1256,7 +1318,11 @@ function loadBoard(){
           photos.push({img:im,x:pd.x,y:pd.y,w:pd.w,h:pd.h});
         });
         (d.texts||[]).forEach(td=>{
-          texts.push({id:td.id,x:td.x,y:td.y,html:td.html,color:td.color,fontSize:td.fontSize});
+          texts.push({
+            id:td.id,x:td.x,y:td.y,text:td.text,color:td.color,fontSize:td.fontSize,
+            width:td.width || 400,
+            bold:td.bold,italic:td.italic,sup:td.sup,sub:td.sub,hl:td.hl,over:td.over,u1:td.u1,u2:td.u2
+          });
         });
         renderStickers();
       };
@@ -1319,10 +1385,10 @@ document.getElementById('create').onclick=()=>{
   renderStickers();
   grid='grid';updateWrapBg();gridBtns();
   setBoardRole('organizer');
-  tool='pen';
+  tool='sel';
   document.querySelectorAll('.tb').forEach(b=>b.classList.remove('on'));
-  document.getElementById('tPen').classList.add('on');
-  wrap.className='cvwrap pen';
+  document.getElementById('tCursor').classList.add('on');
+  wrap.className='cvwrap sel';
   ov.classList.add('hide');
   document.getElementById('bReset').click();
   setTimeout(()=>{hint.style.opacity='0';},8000);
@@ -1357,17 +1423,14 @@ document.getElementById('join').onclick=()=>{
 
 /* ============ ГОРЯЧИЕ КЛАВИШИ ============ */
 window.addEventListener('keydown',e=>{
-  if(document.activeElement===textEditor){
-    if(e.key==='Escape'){ e.preventDefault(); finishTextInput(false); }
-    return;
-  }
+  if(document.activeElement===textEditor) return;
   if(!ov.classList.contains('hide')) return;
   if(e.target.tagName==='INPUT'||e.target.tagName==='TEXTAREA') return;
   const k=e.key.toLowerCase();
   if(k===' '){spaceDown=true;e.preventDefault();return;}
+  if(k==='v') document.getElementById('tCursor').click();
   if(k==='b') document.getElementById('tPen').click();
   if(k==='t') document.getElementById('tText').click();
-  if(k==='v') document.getElementById('tCursor').click();
   if(k==='l') document.getElementById('tLine').click();
   if(k==='r') document.getElementById('tRect').click();
   if(k==='c') document.getElementById('tCircle').click();
@@ -1376,6 +1439,16 @@ window.addEventListener('keydown',e=>{
   if(k==='1') document.getElementById('gGrid').click();
   if(k==='2') document.getElementById('gLines').click();
   if(k==='3') document.getElementById('gNone').click();
+  if((k==='[' || e.code==='BracketLeft') && selected && selected.type==='text'){
+    const t=texts.find(x=>x.id===selected.id);
+    if(t){ t.fontSize=Math.max(10,t.fontSize*0.9); renderStickers(); saveBoard(); }
+    e.preventDefault();
+  }
+  if((k===']' || e.code==='BracketRight') && selected && selected.type==='text'){
+    const t=texts.find(x=>x.id===selected.id);
+    if(t){ t.fontSize=Math.min(150,t.fontSize*1.1); renderStickers(); saveBoard(); }
+    e.preventDefault();
+  }
   if(k==='delete'||k==='backspace'){
     if(selected && boardRole!=='viewer'){
       if(selected.type==='photo'){
